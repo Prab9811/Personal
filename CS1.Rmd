@@ -38,14 +38,68 @@ knitr::opts_chunk$set(echo = TRUE)
 Write two different R functions which return the sequence $r_{i}=F_{i+1}/F_i$
 for $i=1,\ldots,n$ where $F_i$ is the $i$th Fibonacci number, once using `for`
 and once using `while`.
+```{r eval =FALSE}
+ratio_fib1 <- function(i){
+  f1 <- 1
+  f2 <- 1
+  if (i == 1) return(f2/f1)
+  for (j in 1:i){
+    trans <- f2
+    f2 <- f1 + f2
+    f1 <- trans
+  }
+  return(f2/f1)
+}
+
+ratio_fib2 <- function(i){
+  f1 <- 1
+  f2 <- 1
+  counter = 1
+  while (counter <= i){
+    trans <- f2
+    f2 <- f1 + f2
+    f1 <- trans
+    counter = counter + 1
+  }
+  return(f2/f1)
+}
+
+ratio_fib1(10)
+ratio_fib2(10)
+```
+
 
 ## b. 
 Benchmark the two functions for $n=200$ and $n=2000$ (you can use package **microbenchmark** or package **bench** for this purpose). Which function is faster?
+
+```{r eval = FALSE}
+install.packages("microbenchmark")
+library(microbenchmark)
+microbenchmark(
+  fib1 = ratio_fib1(200),
+  fib2 = ratio_fib2(200),
+  times = 100
+)
+```
+The faster function is the one using a for loop
 
 ## c.
 Plot the sequence for  $n=100$. 
 For which $n$ does it start to stabilize to a value?
 What number does the sequence converge to?
+```{r eval=FALSE}
+count_values <- function(func, i) {
+  y <- c()
+  for (j in 1:i){
+    y <- c(y, func(j))
+  }
+  return(y)
+}
+
+y <- count_values(ratio_fib1, 20)
+plot(c(1:20), y, pch=19, xlab = "n", ylab="fibonacci ratio", main ="Fibonacci Ratio Evolution")
+```
+It starts to stabilise around n=5 to the value ~1.618 also known as the golden ratio
 
 # 2. Gamma function (1 point)
 
