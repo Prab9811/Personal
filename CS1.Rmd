@@ -239,11 +239,27 @@ Z_n = \frac{\bar X_n - \mu}{\sigma/\sqrt{n}}
 $$
 converges to the standard normal CDF as $n\rightarrow\infty$.
 
-## a. 
+## a.
 Derive the expected value of the sample mean $\bar X_n=\frac{X_1+X_2+\ldots+X_n}{n}$.
+
+Since $\bar X_n = \frac{X_1 + X_2 + \ldots + X_n}{n}$ 
+##By linearity of expectation:
+
+$$E(\bar X_n) = \frac{1}{n} \sum_{i=1}^{n} E(X_i) = \frac{1}{n} \cdot n\mu = \mu$$
+
+The expected value of the sample mean equals is $\mu$.
  
 ## b. 
 Derive the variance of the sample mean $\bar X_n=\frac{X_1+X_2+\ldots+X_n}{n}$.
+
+Since $X_1, \ldots, X_n$ are i.i.d.:
+
+$$Var(\bar X_n) = Var\left(\frac{1}{n}\sum_{i=1}^{n} X_i\right) 
+= \frac{1}{n^2} \sum_{i=1}^{n} Var(X_i) 
+= \frac{1}{n^2} \cdot n\sigma^2 = \frac{\sigma^2}{n}$$
+
+The variance of the sample mean decreases as $n$ increases.
+
 
 ## c. 
 The central limit theorem makes few assumption on the distribution of the random variables $X_i$.
@@ -260,27 +276,105 @@ $n$. This will give you 100 sample means for each $n$.
 
 - Plot a histogram of the 100 sample means for each value of $n$. Observe the shape of the histograms.
 
+````{r}
+set.seed(42)
+M <- 100
+n_vals <- c(100, 1000, 10000)
+
+par(mfrow = c(1, 3))
+
+for (n in n_vals) {
+  sample_means <- replicate(M, mean(sample(1:6, n, replace = TRUE)))
+  hist(sample_means,
+       main  = paste("n =", n),
+       xlab  = "Sample Mean",
+       col   = "steelblue",
+       border = "white",
+       probability = TRUE)
+  curve(dnorm(x, mean = 3.5, sd = sqrt(35/12 / n)),
+        add = TRUE, col = "red", lwd = 2)
+}
+````
+
+
 - Discuss how the distribution of the sample means changes as $n$ increases. Comment on whether the histograms appear to approach a normal distribution as $n$, illustrating the Central Limit Theorem.
 
+As $n$ increases from 100 to 10000, the histograms of sample means 
+become narrower and more symmetric, increasingly resembling a normal distribution centered at $\mu = 3.5$.
+For $n = 100$, the histogram is already roughly bell-shaped.
+For $n = 10000$, it aligns almost perfectly with the normal curve.
+
+This illustrates the Central Limit Theorem — regardless of the original discrete uniform distribution of die rolls, the distribution of the sample mean approaches normality as $n$ grows.
 
 ## d. 
 Compute expected value $\mu$ and the variance  $\sigma^2$ for the random variable $X_i$ (giving the number in die-roll $i$), which follows a discrete uniform distribution.
+
+##For a discrete uniform distribution on $\{1, 2, 3, 4, 5, 6\}$:
+
+$$\mu = E(X_i) = \frac{1+2+3+4+5+6}{6} = \frac{21}{6} = 3.5$$
+
+$$\sigma^2 = Var(X_i) = \frac{(6^2 - 1)}{12} = \frac{35}{12} \approx 2.917$$
 
 ## e.
 Now that you computed $\mu$ and $\sigma^2$, 
 consider $Z_n$.
 
+#mu    <- 3.5
+#sigma^2 <- 35/12
+
 - For each value of  $n$ (where $n=\{100,1000,10000\}$)
- and for 
-$M=\{100,1000,10000\}$ replications, simulate the rolling of $n$ dice and calculate the $Z_n$.
+ and for $M=\{100,1000,10000\}$ replications, simulate the rolling of $n$ dice and calculate the $Z_n$.
 
 - Plot histograms of $Z_n$ for each combination of 
 $n$ and  $M$.
+```{r}
+set.seed(42)
+mu     <- 3.5
+sigma2 <- 35/12
+n_vals <- c(100, 1000, 10000)
+M_vals <- c(100, 1000, 10000)
+
+par(mfrow = c(3, 3), mar = c(4, 4, 2, 1))  # 3x3 grid of plots
+
+for (n in n_vals) {
+  for (M in M_vals) {
+    
+    # Calculate Zn for M replications
+    Zn <- replicate(M, {
+      rolls <- sample(1:6, n, replace = TRUE)
+      (mean(rolls) - mu) / sqrt(sigma2 / n)
+    })
+    
+    # Plot histogram
+    hist(Zn,
+         main    = paste("n =", n, ", M =", M),
+         xlab    = expression(Z[n]),
+         col     = "steelblue",
+         border  = "white",
+         probability = TRUE,
+         breaks  = 30)
+    
+    # Add standard normal curve in red
+    curve(dnorm(x), add = TRUE, col = "red", lwd = 2)
+  }
+}
+```
 
 - Discuss how the distribution of $Z_n$
 changes as  $n$  and  $M$ increase.
 Comment on whether the distributions of 
 $Z_n$ appear to approach a normal distribution, illustrating the Central Limit Theorem.
+
+1. As $n$ and $M$ increase, the distribution of $Z_n$ approaches 
+the standard normal distribution.
+
+2. For larger $n$, the histogram of $Z_n$ fits the red standard normal curve more precisely. This is the direct illustration of the CLT.
+
+3. Larger $M$ gives more replications, producing a smoother and more accurate histogram. However, $M$ does not affect the underlying distribution — it only reduces the visual noise in the plot.
+
+For small $n = 100$, the histogram is already roughly normal but slightly irregular.
+  
+For large $n = 10000$, the histogram aligns almost perfectly with the standard normal curve regardless of $M$.
 
 # 5. Readable and efficient code (1 points)
 
@@ -289,11 +383,64 @@ Read over the code below.
 ## a. 
 Explain (in text) what the code does.
 
+##CODE BLOCK-1
+The code starts by generating two random vectors $x$ and $z$ of 
+length 100. It then runs through 4 steps where in each step it 
+first checks whether enough values in $x$ are above a certain 
+threshold.
+
+Step 1- At least one value must be above 0.001
+Step 2- At least two values must be above 0.002, and so on.
+
+If this condition is not met the code stops and throws 
+an error. If the condition is satisfied, it fits a linear 
+regression of $x$ on $z$, extracts the residuals, and updates 
+$x$ as a sine transformation of the residuals plus a small offset.
+
+The final value of $x$ after all 4 steps is returned.
+
+##CODE BLOCK-2
+This code generates 1000 observations where $y = 2 + x + \epsilon$ 
+and performs 4-fold cross-validation.
+
+The data is split into 4 equal parts of 250 observations. In each step one part is left out as a test set.
+
+A linear model is trained on the remaining data, predictions are made on the left-out part, and the RMSE is calculated. 
+
+The result is a vector of 4 RMSE values, one for each fold.
+
 ## b.
 Explain (in text) what you would change to make the code more readable.
 
+##FOR CODE BLOCK-1
+The main issue is that the same sequence of operations is repeated 4 times with only small changes in the numbers.This could simply be replaced with a for loop where the step number $i$ controls the threshold and transformation.
+
+##FOR CODE BLOCK-2
+In this the same pattern repeats 4 times, only the row indices 
+change. A for loop with a variable for the fold size would 
+make this much cleaner. The separate variable names fit1, fit2 and so on are also unnecessary since only the RMSE value needs to 
+be stored at the end of each step.
+
 ## c.
 Change the code according to b. and wrap it in a function. This function should have at most 10 lines (without adding commands to more lines such as `x <- 1; y <- 2`. Such commands will count as 2 lines!). Check that the function called on the same input outputs the same as the provided code.
+
+##REWRITING THE CODE BLOCK-1
+```{r}
+iterative_regression <- function(x, z) {
+  for (i in 1:4) {
+    if (sum(x >= i * 0.001) < i)
+      stop(paste("step", i, "requires", i,
+           "observation(s) with value >=", i * 0.001))
+    x <- i * sin(lm(x ~ z)$residuals) + i * 0.01
+  }
+  x
+}
+
+set.seed(1)
+x <- rnorm(100)
+z <- rnorm(100)
+iterative_regression(x, z)
+```
 
 ```{r eval=FALSE}
 set.seed(1)
@@ -325,6 +472,28 @@ r <- fit$residuals
 x <- 4 * sin(r) + .04
 x
 ```
+##REWRITING THE CODE BLOCK-2
+```{r}
+cross_val_rmse <- function(df, k = 4) {
+  fold_size <- nrow(df) / k
+  rmse_vals <- numeric(k)
+  for (i in 1:k) {
+    idx <- ((i - 1) * fold_size + 1):(i * fold_size)
+    fit <- lm(y ~ x, data = df[-idx, ])
+    preds <- predict(fit, newdata = df[idx, ])
+    rmse_vals[i] <- sqrt(mean((preds - df[idx, "y"])^2))
+  }
+  rmse_vals
+}
+
+set.seed(1)
+x <- rnorm(1000)
+y <- 2 + x + rnorm(1000)
+df <- data.frame(x, y)
+cross_val_rmse(df)
+```
+
+
 
 ```{r eval=FALSE}
 set.seed(1) 
@@ -432,4 +601,3 @@ Compare the performance of the two approaches using a benchmarking package on th
 ## g. 
 Now consider vectorizing the function in point c. Compare this approach to the other two.
 Comment on the results.
-
