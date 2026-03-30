@@ -38,30 +38,33 @@ knitr::opts_chunk$set(echo = TRUE)
 Write two different R functions which return the sequence $r_{i}=F_{i+1}/F_i$
 for $i=1,\ldots,n$ where $F_i$ is the $i$th Fibonacci number, once using `for`
 and once using `while`.
-```{r eval =FALSE}
+```{r}
 ratio_fib1 <- function(i){
   f1 <- 1
   f2 <- 1
-  if (i == 1) return(f2/f1)
+  r <- c()
   for (j in 1:i){
+    r <- c(r, f2/f1)
     trans <- f2
     f2 <- f1 + f2
     f1 <- trans
   }
-  return(f2/f1)
+  return(r)
 }
 
 ratio_fib2 <- function(i){
   f1 <- 1
   f2 <- 1
-  counter = 1
+  r <- c()
+  counter <- 1
   while (counter <= i){
+    r <- c(r, f2/f1)
     trans <- f2
     f2 <- f1 + f2
     f1 <- trans
-    counter = counter + 1
+    counter <- counter + 1
   }
-  return(f2/f1)
+  return(r)
 }
 
 ratio_fib1(10)
@@ -72,34 +75,37 @@ ratio_fib2(10)
 ## b. 
 Benchmark the two functions for $n=200$ and $n=2000$ (you can use package **microbenchmark** or package **bench** for this purpose). Which function is faster?
 
-```{r eval = FALSE}
+```{r include=FALSE}
 install.packages("microbenchmark")
 library(microbenchmark)
-microbenchmark(
-  fib1 = ratio_fib1(200),
-  fib2 = ratio_fib2(200),
+```
+```{r}
+res <- microbenchmark(
+  fib1_200 = ratio_fib1(200),
+  fib2_200 = ratio_fib2(200),
+  fib1_2000 = ratio_fib1(2000),
+  fib2_2000 = ratio_fib2(2000),
   times = 100
 )
+print(res)
 ```
-The faster function is the one using a for loop
+For both $n=200$ and $n=2000$, `fib2` (the while-loop version) is slightly faster.
 
 ## c.
 Plot the sequence for  $n=100$. 
 For which $n$ does it start to stabilize to a value?
 What number does the sequence converge to?
-```{r eval=FALSE}
-count_values <- function(func, i) {
-  y <- c()
-  for (j in 1:i){
-    y <- c(y, func(j))
-  }
-  return(y)
-}
-
-y <- count_values(ratio_fib1, 20)
-plot(c(1:20), y, pch=19, xlab = "n", ylab="fibonacci ratio", main ="Fibonacci Ratio Evolution")
+```{r} 
+y <- ratio_fib1(100)
+plot(c(1:100), y, pch = 19,
+     xlab = "n",
+     ylab = "fibonacci ratio",
+     main = "Fibonacci Ratio Evolution")
+vals <- y[10:20]
+print(vals)
 ```
-It starts to stabilise around n=5 to the value ~1.618 also known as the golden ratio
+
+It starts to stabilise around $n=16$ and converges to $\approx 1.618034$ or the golden ratio.
 
 # 2. Gamma function (1 point)
 
@@ -109,16 +115,49 @@ using the `gamma` function in base R.
 $$
 \rho_n =\frac{\Gamma((n-1)/2)}{\Gamma(1/2)\Gamma((n - 2)/2)}
 $$
+```{r}
+rho_n <-  function(n){
+  return(gamma((n-1)/2) / (gamma(1/2) * gamma((n-2)/2)))
+}
+```
 
 ## b. 
 
 Try $n = 2000$. What do you observe? Why do you think the observed behavior happens?
+```{r}
+rho_n(2000)
+```
+
+The function returns `NaN` for n=2000. This is because the gamma function grows very fast, and for large values of n this leads to an overflow.
 
 ## c.
 Write an implementation which can also deal with large values of $n>1000$. 
 
+For this, we can use the `lgamma` function in R, which computes the logarithm of the gamma function. Since the logarithm grows much slower, we avoid overflow issues. We can then exponentiate the result to get the desired value of $\rho_n$:
+```{r}
+rho_using_log <- function(n){
+  log_rho <- lgamma((n-1)/2) - (lgamma(1/2) + lgamma((n-2)/2))
+  return(exp(log_rho))
+}
+rho_using_log(2000)
+```
+
+
 ## d. 
 Plot $\rho_n/\sqrt{n}$ for different values of $n$. Can you guess the limit of $\rho_n/\sqrt{n}$ for $n \rightarrow\infty$?
+```{r}
+n_values <- seq(3, 2003, by = 10)
+rho_values <- sapply(n_values, rho_using_log)
+res <- rho_values / sqrt(n_values)
+plot(n_values, res, type = "l",
+     xlab = "n", ylab = expression(rho[n] / sqrt(n)),
+     main = expression(paste("Plot of ", rho[n] / sqrt(n))))
+# Check some higher values to see if we can discern a limit
+check <- seq(1003, 2003, by = 100)
+print(res[which(n_values %in% check)])
+```
+
+Using the values above, we can guess that the ratio of `rho_n/sqrt(n)` converges to around 0.399.
 
 
 # 3. Weak law of large numbers (1.5 points)
@@ -137,14 +176,16 @@ where $\bar X_n=\frac{X_1+X_2+\ldots+X_n}{n}$ is the sample mean (the sample mea
 - After each roll, compute the cumulative mean of all previous rolls. 
 
 - Plot the running average against the number of rolls and comment on the result.
-```{r eval = FALSE}
+```{r}
 dice <- 1:6
-num_rolls = 10000
+num_rolls <- 10000
 experience <- sample(dice, num_rolls, replace = TRUE)
 cummean <- cumsum(experience)/1:num_rolls
 cummean
-plot(1:num_rolls, cummean, pch=19, type = "l", col ="blue", main="law of large numbers",
-  xlab="number of rolls", ylab="mean", ylim=c(1,6))
+plot(1:num_rolls,
+     cummean, pch=19, type = "l",
+     col ="blue", main="law of large numbers",
+     xlab="number of rolls", ylab="mean", ylim=c(1,6))
 ```
 
 ## b. 
@@ -154,13 +195,13 @@ This will result in $50$
 paths which you can plot against the number of rolls.
 
 - Plot all 50 paths on the same graph to observe the variation in the running averages.
-```{r eval = FALSE}
+```{r}
 x <- 1:10000
 y <- x
 plot(x, y, pch=19, type = "l", col ="blue", main="law of large numbers", xlab="number of rolls", ylab="mean", ylim=c(1,6))
 for (i in 1:50){
   dice <- 1:6
-  num_rolls = 10000
+  num_rolls <- 10000
   experience <- sample(dice, num_rolls, replace = TRUE)
   cummean <- cumsum(experience)/1:num_rolls
   lines(1:num_rolls, cummean, col =i) 
@@ -184,7 +225,7 @@ As n increases the mean of the paths converges to the expected value, 3.5
 $[-\epsilon,\epsilon]$ is less than 0.05. Use $\epsilon = 0.01$. 
 
 - How high is $n$ at  the end of the loop?
-```{r eval = FALSE}
+```{r}
 p=1
 num_rolls = 10000
 while (p >= 0.05) {
@@ -201,7 +242,7 @@ while (p >= 0.05) {
 }
 print(num_rolls)
 ```
-n is around 90 000 at the end of the loop
+n is around 90 000 at the end of the loop.
 
 
 ## f. 
@@ -213,7 +254,7 @@ mean zero (standard) normally distributed random variables.
 - Plot the running mean against increasing 
 $n$. Comment on whether the weak Law of Large Numbers seems to hold for this distribution.
 Explain why or why not.
-```{r eval = FALSE}
+```{r}
 x <- 1:10000
 y <- x
 plot(x, y, pch=19, type = "n", main="law of large numbers", xlab="number of rolls", ylab="mean", ylim=c(-50, 50), las=1)
@@ -224,7 +265,7 @@ for (i in 1:50){
   lines(1:num_rolls, cummean, col =i)
 }
 ```
-The Law of Large Number doesn't seem to hold for this distribution and it's because the expected value isn't finite like for the dice distribution
+The Law of Large Number doesn't seem to hold for this distribution and it's because the expected value isn't finite like for the dice distribution.
 
 # 4. Central limit theorem (1.5 points)
 
@@ -442,7 +483,7 @@ z <- rnorm(100)
 iterative_regression(x, z)
 ```
 
-```{r eval=FALSE}
+```{r}
 set.seed(1)
 x <- rnorm(100)
 z <- rnorm(100)
@@ -495,7 +536,7 @@ cross_val_rmse(df)
 
 
 
-```{r eval=FALSE}
+```{r}
 set.seed(1) 
 x <- rnorm(1000)
 y <- 2 + x + rnorm(1000)
