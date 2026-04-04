@@ -181,11 +181,13 @@ dice <- 1:6
 num_rolls <- 10000
 experience <- sample(dice, num_rolls, replace = TRUE)
 cummean <- cumsum(experience)/1:num_rolls
-cummean
+# cummean
 plot(1:num_rolls,
      cummean, pch=19, type = "l",
      col ="blue", main="law of large numbers",
      xlab="number of rolls", ylab="mean", ylim=c(1,6))
+
+# The plot shows that as the number of rolls increases, the running average quickly approaches and then stabilizes around the theoretical expected value of 3.5.
 ```
 
 ## b. 
@@ -196,15 +198,14 @@ paths which you can plot against the number of rolls.
 
 - Plot all 50 paths on the same graph to observe the variation in the running averages.
 ```{r}
-x <- 1:10000
-y <- x
-plot(x, y, pch=19, type = "l", col ="blue", main="law of large numbers", xlab="number of rolls", ylab="mean", ylim=c(1,6))
+plot(NULL, xlim = c(1, 10000), ylim = c(1, 6), main="Law of Large Numbers", xlab="Number of Rolls", ylab="Mean", las = 1)
+abline(h = 3.5, col = "red", lwd = 2) # Add line for expected value
 for (i in 1:50){
   dice <- 1:6
   num_rolls <- 10000
   experience <- sample(dice, num_rolls, replace = TRUE)
   cummean <- cumsum(experience)/1:num_rolls
-  lines(1:num_rolls, cummean, col =i) 
+  lines(1:num_rolls, cummean, col = i) 
   }
 ```
 
@@ -614,11 +615,64 @@ kwtest <- function (x, g, ...)
 ## a. 
 Write a pseudo code outlining what the function does.
 
+### Psuedo code for `kwtest()`:
+1. If `x` is a list:
+  a. Assert `x` has at least 2 elements
+  b. Warn that `g` will be ignored, if provided
+  c. Note that all elements will be coerced to numeric if not already
+  d. Set variables: `k` is the number of groups, `l` is a list of lengths of each 
+      group (make sure each group has data), `g` is a factor of group membership,
+      and `x` is a flat list of all samples, ungrouped.
+2. If `x` is not a list: assume x is a list of samples, and g is a vector of group membership
+  a. Check `x` ands `g` have the same length
+  b. Convert `g` to a factor, assuming its levels are indicators of group membership
+  c. Set `k` to the number of groups (levels of `g`) and check that there are at least 2 groups.
+3. Check that there are at least 2 observations in total.
+4. Rank the values in `x` and store in `r`.
+5. Create a table of ties in `x` and store in `TIES`.
+6. Compute the Kruskal-Wallis test statistic using the ranks and group membership.
+7. Adjust the test statistic for ties.
+8. Set the degrees of freedom parameter to `k - 1`.
+9. Compute the p-value using the chi-squared distribution.
+10. Return a list containing the test statistic, degrees of freedom, p-value, and method name.
+
+
 ## b. 
 For example data, call the function in two ways: once using `x` as a list and once using `x` as a vector with a corresponding `g` argument. Ensure that the two different function calls return the same thing by aligning the inputs.
+```{r}
+v1 <- kwtest(x = list(c(1, 2, 3), c(4, 5, 6, 7)), g = NULL)
+v2 <- kwtest(x = c(1, 2, 3, 4, 5, 6, 7), g = c(rep(1, 3), rep(2, 4)))
+v1
+v2
+```
+
 
 ## c. 
 Make a faster version of `kwtest()` that only computes the Kruskal-Wallis  **test statistic** when the input is a numeric variable `x` and a variable `g` which gives the group membership. You can try simplifying the function above or by coding from the mathematical definition (see https://en.wikipedia.org/wiki/Kruskal%E2%80%93Wallis_one-way_analysis_of_variance). This function should also perform some checks to ensure the correctness of the inputs (use `kwtest()` as inspiration).
+```{r}
+fast_kw_statistic <- function(x, g) {
+  if (!is.numeric(x)) 
+    stop("'x' must be numeric")
+  if (length(x) != length(g)) 
+    stop("'x' and 'g' must have the same length")
+  g <- factor(g)
+  k <- nlevels(g)
+  if (k < 2L) 
+    stop("all observations are in the same group")
+  n <- length(x)
+  if (n < 2L) 
+    stop("not enough observations")
+  
+  r <- rank(x)
+  TIES <- table(x)
+  
+  STATISTIC <- sum(tapply(r, g, sum)^2/tapply(r, g, length))
+  STATISTIC <- ((12 * STATISTIC/(n * (n + 1)) - 3 * (n + 1))/(1 - 
+      sum(TIES^3 - TIES)/(n^3 - n)))
+  
+  return(STATISTIC)
+}
+```
 
 ## d. 
 Consider the following scenario. You have samples available from multiple experiments $m=1000$ where you collect the numerical values for the quantity of interest `x` and the group membership for $n$ individuals. The first $20$ individuals in each sample belong to group 1, the following $20$ individuals in each sample belong to group 2, the last $10$ individuals in each sample belong to group 3. Use the following code to simulate such a data structure:
@@ -630,15 +684,93 @@ X <- matrix(rt(m * n, df = 10), nrow = m)
 grp <- rep(1:3, c(20, 20, 10))
 ```
   Write a function which performs the Kruskal-Wallis test using the function             `stats:::kruskal.test.default()` for $m$ repeated experiments and returns a vector of $m$ test statistics. The input of this function are a matrix `X` with $m$ rows and $n$ columns and a vector `g` which gives the grouping. 
+```{r}
+func_d <- function(X, g) {
+  res <- sapply(1:nrow(X), function(i) {
+    stats:::kruskal.test.default(X[i, ], g)$statistic
+  })
+  return(res)
+}
+```
 
 
 ## e. 
 Write a function which performs the Kruskal-Wallis test using the function in point c. for $m$ repeated experiments and returns a vector of $m$ test statistics.
 The input of this function are a matrix `X` with $m$ rows and $n$ columns and a vector `g` which gives the grouping. 
+```{r}
+func_e <- function(X, g) {
+  res <- sapply(1:nrow(X), function(i) {
+    fast_kw_statistic(X[i, ], g)
+  })
+  return(res)
+}
+```
 
 ## f. 
 Compare the performance of the two approaches using a benchmarking package on the data generated above. Comment on the results.
+```{r}
+benchmark_res <- microbenchmark(
+  kruskal = func_d(X, grp),
+  fast_kw = func_e(X, grp),
+  times = 10
+)
+summary(benchmark_res)
+```
+The 'fast' version of the function takes around 100-130 microseconds less than the version using `kruskal.test.default()`. This is likely because the `kruskal.test.default()` function computes additional information such as the p-value and degrees of freedom, while the `fast_kw_statistic()` function only computes the test statistic.
 
 ## g. 
 Now consider vectorizing the function in point c. Compare this approach to the other two.
 Comment on the results.
+```{r}
+func_g_vectorized <- function(X, g) {
+  n <- ncol(X) # number of observations per experiment
+  m <- nrow(X) # number of experiments
+  g <- factor(g)
+  k <- nlevels(g)
+
+  # ranks of each row
+  # need to transpose result of apply to get back to original shape
+  R <- t(apply(X, 1, rank))
+
+  # group indicator matrix:
+  # number of rows == number of obs per exp.
+  # number of columns == number of groups
+  g_ind_mat <- model.matrix(~ g - 1)
+
+  # group rank sums for all rows:
+  # m*n X n*k => m*k matrix of group rank sums for each row
+  group_rank_sums <- R %*% g_ind_mat
+
+  group_sizes <- as.vector(table(g))
+
+  # Calculating the test statistic for all rows at once:
+  # more explicit than dividing by group_sizes and relying on R recycling
+  STATISTIC <- rowSums(group_rank_sums^2 /
+                         matrix(group_sizes, nrow = m, ncol = k, byrow = TRUE))
+  ties_num <- apply(X, 1, function(row) sum(table(row)^3 - table(row)))
+  ties_denom <- n^3 - n
+  ties_correction <- 1 - ties_num / ties_denom
+
+  STATISTIC <- ((12 * STATISTIC/(n * (n + 1)) - 3 * (n + 1)) / ties_correction)
+
+  return(STATISTIC)
+}
+```
+
+Now, we can benchmark this vectorized version against the previous two:
+```{r}
+benchmark_res <- microbenchmark(
+  kruskal = func_d(X, grp),
+  fast_kw = func_e(X, grp),
+  vectorized_kw = func_g_vectorized(X, grp),
+  times = 10
+)
+summary(benchmark_res)
+```
+
+The vectorized version is not actually faster, since the vectorization only
+reduces possibly the time to calculate group sums. The bottleneck is likely
+the ranking and counting steps, which are still done row-wise via apply().
+The reason the vectorized version is actually slower than the non-vectorized
+version is likely the extra memory/ overhead involved with creating extra
+matrices to do the multiplication operations with.
