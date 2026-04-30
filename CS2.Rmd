@@ -1,0 +1,348 @@
+---
+title: "Case Study 2"
+author: "First Name, Last Name"
+date: "2026-04-02"
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+*The  .Rmd* **and** *.html (or .pdf) should be uploaded in TUWEL by the deadline. Refrain from using explanatory comments in the R code chunks but write them as text instead. Points will be deducted if the submitted file is not in a decent form.*
+
+**DISCLAIMER**: In case students did not contribute equally, include a disclaimer stating what each student's contribution was.
+
+
+The CIA World Factbook provides intelligence on various aspects of 266 world entities, including history, people, government, economy, energy, geography, environment, communications, transportation, military, terrorism, and transnational issues. This case study involves analyzing world data from 2020, focusing on:
+
+- **Education Expenditure (% of GDP)**
+- **Youth Unemployment Rate (15-24 years)**
+- **Net Migration Rate** (difference between the number of people entering and leaving a country per 1,000 persons)
+
+The data was sourced from the [CIA World Factbook Archives](https://www.cia.gov/the-world-factbook/about/archives/). You are required to use `dplyr` for data manipulation, while any package can be used for importing data.
+
+```{r load-libraries}
+library(dplyr)
+library(readr)
+library(tidyr)
+library(knitr)
+```
+
+# Tasks:
+
+## a. Data Import and Cleaning
+
+Load the following datasets from TUWEL and ensure that missing values are handled correctly and column names are clear. Each dataset should ultimately contain only two columns: **country** and the respective variable. Note that some data sets also contain information on the year when the value was last updated.
+
+  
+  * `rawdata_369.txt` which contains the (estimated)  public expenditure on education as a percent of GDP. *Pay attention! The delimiter is 2 or more white spaces (one space would not work as it would separate country names which contain a space); you have to skip the first two lines*.
+
+### Education Expenditure (rawdata_369.txt)
+
+The delimiter is 2 or more white spaces; we skip the first two lines.
+
+```{r import-edu}
+edu_lines <- readLines("rawdata_369.txt")
+edu_lines <- edu_lines[-(1:2)]
+
+edu_data <- data.frame(
+  country = character(),
+  education_expenditure = numeric(),
+  stringsAsFactors = FALSE
+)
+
+for (line in edu_lines) {
+  if (nchar(trimws(line)) > 0) {
+    parts <- strsplit(line, "\\s{2,}")[[1]]
+    if (length(parts) >= 3) {
+      country_name <- paste(parts[2:(length(parts)-2)], collapse = " ")
+      value <- as.numeric(parts[length(parts)-1])
+      edu_data <- rbind(edu_data, 
+                       data.frame(country = trimws(country_name), 
+                                 education_expenditure = value))
+    }
+  }
+}
+
+edu_data <- edu_data %>% filter(!is.na(education_expenditure))
+```
+
+The education expenditure dataset contains `r nrow(edu_data)` countries with two columns: country and education_expenditure. Missing values have been removed.
+
+```{r}
+kable(head(edu_data, 10), caption = "First 10 rows - Education Expenditure")
+```  
+  
+  * `rawdata_373.csv` which contains the (estimated) youth unemployment rate (15-24) per country
+
+```{r import-youth}
+youth_raw <- read_csv("rawdata_373.csv", show_col_types = FALSE)
+
+youth_data <- youth_raw %>%
+  transmute(
+    country = trimws(country_name),
+    youth_unemployment = as.numeric(youth_unempl_rate)
+  ) %>%
+  filter(!is.na(youth_unemployment))
+```
+The youth unemployment dataset contains `r nrow(youth_data)` countries with two columns: country and youth_unemployment. Country names had trailing whitespace which was removed using `trimws()`.
+
+```{r}
+kable(head(youth_data, 10), caption = "First 10 rows - Youth Unemployment")
+```
+
+  * `rawdata_347.txt`  which contains (estimated) net migration rate per country.
+
+```{r import-migration}
+migration_lines <- readLines("rawdata_347.txt")
+migration_lines <- migration_lines[-(1:2)]
+
+migration_data <- data.frame(
+  country = character(),
+  net_migration = numeric(),
+  stringsAsFactors = FALSE
+)
+
+for (line in migration_lines) {
+  if (nchar(trimws(line)) > 0) {
+    parts <- strsplit(line, "\\s{2,}")[[1]]
+    if (length(parts) >= 3) {
+      country_name <- paste(parts[2:(length(parts)-2)], collapse = " ")
+      value <- as.numeric(parts[length(parts)-1])
+      migration_data <- rbind(migration_data, 
+                             data.frame(country = trimws(country_name), 
+                                       net_migration = value))
+    }
+  }
+}
+
+migration_data <- migration_data %>% filter(!is.na(net_migration))
+```
+
+The net migration rate dataset contains `r nrow(migration_data)` countries with two columns: country and net_migration. The data was parsed similarly to the education data, ignoring rank and year information.
+
+```{r}
+kable(head(migration_data, 10), caption = "First 10 rows - Net Migration Rate")
+```
+
+## b. Merging Raw Data
+
+Merge the datasets using `dplyr` on a unique key and retain the union of all observations.
+
+```{r merge-datasets}
+merged_data <- edu_data %>%
+  full_join(youth_data, by = "country") %>%
+  full_join(migration_data, by = "country")
+```
+
+- What key are you using for merging?
+
+We are using **"country"** as the unique key for merging all three datasets. This is the common variable across all datasets.
+
+- Return the dimensions of the merged dataset.
+
+The merged dataset has **`r nrow(merged_data)` rows** (countries) and **`r ncol(merged_data)` columns** (country, education_expenditure, youth_unemployment, net_migration).
+
+```{r}
+cat("Dimensions:", nrow(merged_data), "rows ×", ncol(merged_data), "columns\n")
+cat("Column names:", paste(names(merged_data), collapse = ", "), "\n")
+```
+
+We used `full_join()` which performs a UNION operation, retaining all countries from all three datasets. Countries that appear in only one or two datasets will have NA values for the missing variables.
+
+```{r}
+kable(head(merged_data, 15), caption = "First 15 rows of merged dataset")
+
+cat("\nMissing values per variable:\n")
+print(colSums(is.na(merged_data)))
+```
+
+
+## c. Enriching Data with Income Classification
+
+Obtain country income classification (low, lower-middle, upper-middle, high) from the [World Bank](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519) and merge it with the dataset.
+
+- Identify common variables between datasets. Can they be used for merging? Why or why not?
+
+The common variable between our merged dataset and the World Bank income classification data is the **country name**. However, country names **cannot be reliably used for merging** for the following reasons:
+
+1. **Naming Inconsistencies:** Different datasets use different naming conventions. For example:
+   - "United States" vs "USA" vs "United States of America"
+   - "Bahamas, The" vs "The Bahamas" vs "Bahamas"
+   - "Korea, South" vs "South Korea" vs "Republic of Korea"
+
+2. **Special Characters:** Some countries have accents, apostrophes, or special punctuation that may differ across datasets (e.g., "Côte d'Ivoire" vs "Cote d'Ivoire").
+
+3. **Spelling Variations:** Minor spelling differences can prevent accurate matching.
+
+**Solution:** We use **standardized ISO-3 country codes** (ISO 3166-1 alpha-3) for merging because:
+
+- They are internationally standardized
+- Each country has a unique 3-letter code (e.g., USA, GBR, DEU)
+- They are consistent across different data sources
+- They are not affected by language or naming convention differences
+
+
+- Since ISO codes are standardized, download and use the [CIA country data codes](https://www.cia.gov/the-world-factbook/references/country-data-codes/) for merging. Make sure you are not losing any of the countries in your original data set when merging.
+
+Since ISO codes are standardized, we download and use the CIA country data codes for merging.
+
+```{r load-cia-codes}
+cia_codes <- read_csv("Country_Data_Codes.csv", show_col_types = FALSE)
+
+cia_codes_clean <- cia_codes %>%
+  mutate(
+    iso3 = sub(".*\\|([A-Z]{3})\\|.*", "\\1", `ISO 3166`)
+  ) %>%
+  select(cia_name = Name, iso3) %>%
+  filter(!grepl("[\\|\\-]", iso3))
+
+cat("CIA country codes loaded:", nrow(cia_codes_clean), "entries\n")
+```
+
+### Adding ISO Codes to Merged Data
+
+```{r add-iso-codes}
+merged_with_iso <- merged_data %>%
+  left_join(cia_codes_clean, by = c("country" = "cia_name"))
+
+countries_with_iso <- sum(!is.na(merged_with_iso$iso3))
+cat("Countries matched with CIA codes:", countries_with_iso, "\n")
+
+if (!require("countrycode", quietly = TRUE)) {
+  install.packages("countrycode")
+}
+library(countrycode)
+
+merged_with_iso <- merged_with_iso %>%
+  mutate(
+    iso3 = if_else(
+      is.na(iso3),
+      countrycode(country, "country.name", "iso3c", warn = FALSE),
+      iso3
+    )
+  )
+
+countries_with_iso_final <- sum(!is.na(merged_with_iso$iso3))
+cat("Countries with ISO codes after backup:", countries_with_iso_final, "\n")
+```
+
+### Loading World Bank Income Classification
+
+```{r load-wb-income}
+income_raw <- read_csv2("world_bank_income.csv", show_col_types = FALSE)
+
+income_data <- income_raw %>%
+  select(
+    country = Economy,
+    iso3c = Code,
+    income_level = `Income group`
+  ) %>%
+  filter(!is.na(income_level)) %>%
+  mutate(
+    income_group = case_when(
+      income_level == "Low income" ~ "L",
+      income_level == "Lower middle income" ~ "LM",
+      income_level == "Upper middle income" ~ "UM",
+      income_level == "High income" ~ "H",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  select(iso3c, income_group, income_level)
+
+cat("World Bank income data loaded:", nrow(income_data), "countries\n\n")
+cat("Income group distribution:\n")
+print(table(income_data$income_group))
+```
+
+### Merging Income Classification
+
+```{r merge-income}
+merged_with_income <- merged_with_iso %>%
+  left_join(income_data, by = c("iso3" = "iso3c"))
+```
+
+### Verification: No Countries Lost
+
+**Make sure you are not losing any of the countries in your original data set when merging.**
+
+```{r verify-no-loss}
+cat("Original merged data (Task b):", nrow(merged_data), "countries\n")
+cat("After adding ISO codes:", nrow(merged_with_iso), "countries\n")
+cat("After adding income classification:", nrow(merged_with_income), "countries\n\n")
+
+if (nrow(merged_data) == nrow(merged_with_income)) {
+  cat("✅ SUCCESS! No countries were lost during merging.\n")
+} else {
+  cat("⚠️ WARNING! Countries lost:", nrow(merged_data) - nrow(merged_with_income), "\n")
+}
+
+cat("\nCountries with income classification:", sum(!is.na(merged_with_income$income_group)), "\n")
+cat("Countries without income classification:", sum(is.na(merged_with_income$income_group)), "\n")
+```
+
+We used `left_join()` to merge the income data, which keeps all rows from our original merged dataset. Countries without income classification receive NA values but are still retained in the dataset. This ensures no data loss during the merging process.
+
+```{r}
+kable(head(merged_with_income, 15), caption = "First 15 rows with income classification")
+```
+
+## d.  Adding Geographical Information
+
+Introduce continent and subcontinent (or region) data for each country.
+
+- Find and download an appropriate online resource.
+- Merge this information into the dataset, naming the final dataset `df_vars`. Make sure you are not losing any of the countries in your original data set when merging.
+
+
+
+## e. Data Tidiness and Summary Statistics
+
+- Evaluate the tidiness of `df_vars`
+(observational units, variables, fixed vs. measured variables).
+Make adjustments to tidy the data, if necessary.
+
+- Create a frequency table for the income status variable and briefly interpret the results.
+
+- Analyze the distribution of income status across continents by computing absolute and relative frequencies. Comment on the findings.
+
+- Using the distribution of income status across continents, identify which countries are the only ones in their income group across the continent. Discuss briefly.
+
+
+
+
+
+## f. Further Summary Statistics and Insights
+
+- Create a table of average (mean and median) values for expenditure, youth unemployment rate and net migration rate separated into income status. Make sure that in the output, the ordering of the income classes is proper (i.e., L, LM, UM, H or the other way around). Briefly comment the results and any differences between the mean and median. 
+
+- Look at the standard deviation and the interquartile range of the variables per income status instead of the location statistics above. Do you gain additional insights? Briefly comment the results. 
+
+
+- Extend the analysis of the statistics median and IQR  to **each income status and continent combination**. Play around with displaying the resulting table. Use `pivot_longer()` and/or 
+`pivot_wider()` to generate different outputs. 
+Discuss the results as well as the readability of the different tables.
+ 
+- Identify countries performing well in terms of both **youth unemployment** and **net migration rate** (top 25% in net migration and bottom 25% in youth unemployment within their continent).
+
+## g. Conditional Probabilities
+
+Estimate the following based on the observed frequencies in the data:
+
+- What is the (posterior or conditional) probability that a European country belongs to the high income group? What is the prior probability that a country belongs to the high income group?
+
+- Given a country has high youth unemployment (above %25), what is the probability that it also has negative net migration?
+
+
+## h. Simpson’s Paradox Analysis
+
+Investigate whether an overall trend in youth unemployment rate in the high and low income groups reverses when analyzed at the continent level. E.g., does the youth unemployment rate appear lower in low-income countries overall, but higher when controlling for continent? Explain the results and possible reasons behind this paradox.
+
+
+## i. Data Export
+
+Export the final tidy dataset from e. as a **CSV** with:`;` as a separator; `.` representing missing values; no row names included.  Upload the `.csv` to TUWEL, together with the submission.
+
