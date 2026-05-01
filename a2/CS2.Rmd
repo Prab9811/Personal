@@ -12,7 +12,7 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 *The  .Rmd* **and** *.html (or .pdf) should be uploaded in TUWEL by the deadline. Refrain from using explanatory comments in the R code chunks but write them as text instead. Points will be deducted if the submitted file is not in a decent form.*
 
-**DISCLAIMER**: In case students did not contribute equally, include a disclaimer stating what each student's contribution was.
+**DISCLAIMER**: In the case students did not contribute equally, include a disclaimer stating what each student's contribution was.
 
 
 The CIA World Factbook provides intelligence on various aspects of 266 world entities, including history, people, government, economy, energy, geography, environment, communications, transportation, military, terrorism, and transnational issues. This case study involves analyzing world data from 2020, focusing on:
