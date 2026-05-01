@@ -3,7 +3,6 @@ title: "Case Study 2"
 author: "First Name, Last Name"
 date: "2026-04-02"
 output:
-  pdf_document: default
   html_document:
     df_print: paged
 ---
@@ -78,6 +77,7 @@ kable(head(edu_data, 10), caption = "First 10 rows - Education Expenditure")
   
   * `rawdata_373.csv` which contains the (estimated) youth unemployment rate (15-24) per country
 
+### Youth Unemployment (rawdata_373.csv)
 ```{r import-youth}
 youth_raw <- read_csv("rawdata_373.csv", show_col_types = FALSE)
 
@@ -95,6 +95,8 @@ kable(head(youth_data, 10), caption = "First 10 rows - Youth Unemployment")
 ```
 
   * `rawdata_347.txt`  which contains (estimated) net migration rate per country.
+
+### Net Migration Rate (rawdata_347.txt)
 
 ```{r import-migration}
 migration_lines <- readLines("rawdata_347.txt")
@@ -275,9 +277,9 @@ cat("After adding ISO codes:", nrow(merged_with_iso), "countries\n")
 cat("After adding income classification:", nrow(merged_with_income), "countries\n\n")
 
 if (nrow(merged_data) == nrow(merged_with_income)) {
-  cat("✅ SUCCESS! No countries were lost during merging.\n")
+  cat("SUCCESS! No countries were lost during merging.\n")
 } else {
-  cat("⚠️ WARNING! Countries lost:", nrow(merged_data) - nrow(merged_with_income), "\n")
+  cat("WARNING! Countries lost:", nrow(merged_data) - nrow(merged_with_income), "\n")
 }
 
 cat("\nCountries with income classification:", sum(!is.na(merged_with_income$income_group)), "\n")
