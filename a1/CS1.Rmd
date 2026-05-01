@@ -774,3 +774,779 @@ the ranking and counting steps, which are still done row-wise via apply().
 The reason the vectorized version is actually slower than the non-vectorized
 version is likely the extra memory/ overhead involved with creating extra
 matrices to do the multiplication operations with.
+---
+title: "Case Study 1"
+subtitle: AKSTA Statistical Computing
+output:
+  html_document:
+    df_print: paged
+header-includes: \usepackage{booktabs}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+*The  .Rmd and .html (alternatively the .pdf) should be uploaded in TUWEL by the deadline. Refrain from using explanatory comments in the R code chunks but write them as text instead. Please consider the AI Guidelines as specified in the organizational slides (you can use the table). Points will be deducted if the submitted file is not in a decent form; answers should be answering the concrete questions and not discuss topics in general - please be mindful of our tutors' time and the size of the course. *
+
+
+\begin{table}[ht]
+\centering
+\caption{You can use and extend this table to specify your AI usage (if used at all).}
+\begin{tabular}{l|rrr}
+\toprule
+ \textbf{AI usage} & \textbf{Task 1} & \textbf{Task 2} &  \ldots \\
+\midrule
+\textit{Correcting faulty code}   &  no  &  &    \\
+\textit{Improving existing code}   &  little   &  &     \\
+\textit{Generating new code}   &  medium   &  &    \\
+\textit{Layout and formatting}  &  heavy   &  &     \\
+\textit{Text correction}   &    &  &    \\
+ \ldots  &    &  &    \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+# 1. Ratio of Fibonacci numbers (1 point)
+
+## a. 
+Write two different R functions which return the sequence $r_{i}=F_{i+1}/F_i$
+for $i=1,\ldots,n$ where $F_i$ is the $i$th Fibonacci number, once using `for`
+and once using `while`.
+```{r}
+ratio_fib1 <- function(i){
+  f1 <- 1
+  f2 <- 1
+  r <- c()
+  for (j in 1:i){
+    r <- c(r, f2/f1)
+    trans <- f2
+    f2 <- f1 + f2
+    f1 <- trans
+  }
+  return(r)
+}
+
+ratio_fib2 <- function(i){
+  f1 <- 1
+  f2 <- 1
+  r <- c()
+  counter <- 1
+  while (counter <= i){
+    r <- c(r, f2/f1)
+    trans <- f2
+    f2 <- f1 + f2
+    f1 <- trans
+    counter <- counter + 1
+  }
+  return(r)
+}
+
+ratio_fib1(10)
+ratio_fib2(10)
+```
+
+
+## b. 
+Benchmark the two functions for $n=200$ and $n=2000$ (you can use package **microbenchmark** or package **bench** for this purpose). Which function is faster?
+
+```{r include=FALSE}
+install.packages("microbenchmark")
+library(microbenchmark)
+```
+```{r}
+res <- microbenchmark(
+  fib1_200 = ratio_fib1(200),
+  fib2_200 = ratio_fib2(200),
+  fib1_2000 = ratio_fib1(2000),
+  fib2_2000 = ratio_fib2(2000),
+  times = 100
+)
+print(res)
+```
+For both $n=200$ and $n=2000$, `fib2` (the while-loop version) is slightly faster.
+
+## c.
+Plot the sequence for  $n=100$. 
+For which $n$ does it start to stabilize to a value?
+What number does the sequence converge to?
+```{r} 
+y <- ratio_fib1(100)
+plot(c(1:100), y, pch = 19,
+     xlab = "n",
+     ylab = "fibonacci ratio",
+     main = "Fibonacci Ratio Evolution")
+vals <- y[10:20]
+print(vals)
+```
+
+It starts to stabilise around $n=16$ and converges to $\approx 1.618034$ or the golden ratio.
+
+# 2. Gamma function (1 point)
+
+## a. 
+Write a function to compute the following for $n$ a positive integer
+using the `gamma` function in base R.
+$$
+\rho_n =\frac{\Gamma((n-1)/2)}{\Gamma(1/2)\Gamma((n - 2)/2)}
+$$
+```{r}
+rho_n <-  function(n){
+  return(gamma((n-1)/2) / (gamma(1/2) * gamma((n-2)/2)))
+}
+```
+
+## b. 
+
+Try $n = 2000$. What do you observe? Why do you think the observed behavior happens?
+```{r}
+rho_n(2000)
+```
+
+The function returns `NaN` for n=2000. This is because the gamma function grows very fast, and for large values of n this leads to an overflow.
+
+## c.
+Write an implementation which can also deal with large values of $n>1000$. 
+
+For this, we can use the `lgamma` function in R, which computes the logarithm of the gamma function. Since the logarithm grows much slower, we avoid overflow issues. We can then exponentiate the result to get the desired value of $\rho_n$:
+```{r}
+rho_using_log <- function(n){
+  log_rho <- lgamma((n-1)/2) - (lgamma(1/2) + lgamma((n-2)/2))
+  return(exp(log_rho))
+}
+rho_using_log(2000)
+```
+
+
+## d. 
+Plot $\rho_n/\sqrt{n}$ for different values of $n$. Can you guess the limit of $\rho_n/\sqrt{n}$ for $n \rightarrow\infty$?
+```{r}
+n_values <- seq(3, 2003, by = 10)
+rho_values <- sapply(n_values, rho_using_log)
+res <- rho_values / sqrt(n_values)
+plot(n_values, res, type = "l",
+     xlab = "n", ylab = expression(rho[n] / sqrt(n)),
+     main = expression(paste("Plot of ", rho[n] / sqrt(n))))
+# Check some higher values to see if we can discern a limit
+check <- seq(1003, 2003, by = 100)
+print(res[which(n_values %in% check)])
+```
+
+Using the values above, we can guess that the ratio of `rho_n/sqrt(n)` converges to around 0.399.
+
+
+# 3. Weak law of large numbers (1.5 points)
+
+The law of large numbers states that if you repeat an experiment independently a large number of times and average the result, what you obtain should be close to the expected value. Formally, the weak law of large numbers states that if 
+$X_1, X_2, \ldots X_n$ are independently and identically 
+distributed (iid) random variables with a finite expected value
+$E(X_i)=\mu<\infty$, then, for any $\epsilon > 0$
+$\lim_{n\rightarrow \infty} P(|\bar X_n-\mu|>\epsilon)=0$
+where $\bar X_n=\frac{X_1+X_2+\ldots+X_n}{n}$ is the sample mean (the sample mean converges in probability to the expected value).
+
+
+## a. 
+
+- In R, simulate rolling a fair 6-sided die $n=10\,000$ times using vectorized functions. 
+- After each roll, compute the cumulative mean of all previous rolls. 
+
+- Plot the running average against the number of rolls and comment on the result.
+```{r}
+dice <- 1:6
+num_rolls <- 10000
+experience <- sample(dice, num_rolls, replace = TRUE)
+cummean <- cumsum(experience)/1:num_rolls
+# cummean
+plot(1:num_rolls,
+     cummean, pch=19, type = "l",
+     col ="blue", main="law of large numbers",
+     xlab="number of rolls", ylab="mean", ylim=c(1,6))
+
+# The plot shows that as the number of rolls increases, the running average quickly approaches and then stabilizes around the theoretical expected value of 3.5.
+```
+
+## b. 
+- Replicate the die-rolling experiment 
+ $M=50$ times using a for loop. 
+This will result in $50$
+paths which you can plot against the number of rolls.
+
+- Plot all 50 paths on the same graph to observe the variation in the running averages.
+```{r}
+plot(NULL, xlim = c(1, 10000), ylim = c(1, 6), main="Law of Large Numbers", xlab="Number of Rolls", ylab="Mean", las = 1)
+abline(h = 3.5, col = "red", lwd = 2) # Add line for expected value
+for (i in 1:50){
+  dice <- 1:6
+  num_rolls <- 10000
+  experience <- sample(dice, num_rolls, replace = TRUE)
+  cummean <- cumsum(experience)/1:num_rolls
+  lines(1:num_rolls, cummean, col = i) 
+  }
+```
+
+## c.
+What is the theoretical expected value of a fair 6-sided die?
+E(dice) = 1/6 * 1 + 1/6 * 2 + 1/6 * 3 + 1/6 * 4 + 1/6 * 5 + 1/6 * 6 = 3.5
+
+
+## d. 
+Comment on how the running mean of the paths behaves relative to the expected value  as $n$ increases.
+As n increases the mean of the paths converges to the expected value, 3.5
+
+## e. 
+
+- Modify the code in b. to use a while loop.
+
+- Stop the loop when the proportion of replications where the difference between the running average and the expected value lies outside the interval 
+$[-\epsilon,\epsilon]$ is less than 0.05. Use $\epsilon = 0.01$. 
+
+- How high is $n$ at  the end of the loop?
+```{r}
+p=1
+num_rolls = 10000
+while (p >= 0.05) {
+  num_rolls <- num_rolls + 1000
+  outside <- 0
+  for (i in 1:50) {
+    experience <- sample(1:6, num_rolls, replace = TRUE)
+    cummean <- cumsum(experience)/1:num_rolls
+    if ((cummean[num_rolls]<3.49) | (cummean[num_rolls] > 3.51)) {
+      outside <- outside + 1
+    }
+  }
+  p <- outside / 50
+}
+print(num_rolls)
+```
+n is around 90 000 at the end of the loop.
+
+
+## f. 
+
+- Repeat the analysis in b, but instead of simulating from a 
+discrete uniform distribution, simulate from a continuous standard cauchy distribution using `rcauchy()`. The (standard) cauchy distribution arises from  the ratio of two independent 
+mean zero (standard) normally distributed random variables.
+
+- Plot the running mean against increasing 
+$n$. Comment on whether the weak Law of Large Numbers seems to hold for this distribution.
+Explain why or why not.
+```{r}
+x <- 1:10000
+y <- x
+plot(x, y, pch=19, type = "n", main="law of large numbers", xlab="number of rolls", ylab="mean", ylim=c(-50, 50), las=1)
+for (i in 1:50){
+  num_rolls = 10000
+  experience <- rcauchy(num_rolls)
+  cummean <- cumsum(experience)/1:num_rolls
+  lines(1:num_rolls, cummean, col =i)
+}
+```
+The Law of Large Number doesn't seem to hold for this distribution and it's because the expected value isn't finite like for the dice distribution.
+
+# 4. Central limit theorem (1.5 points)
+
+The central limit theorem states that, under certain conditions, the sum of a large number of random variables is approximately normal. Consider the case where
+$X_1, X_2,\ldots,X_n$ are i.i.d. random variables
+with finite expected values ($E(X_i)=\mu<\infty$)
+ and variances $(Var(X_i)=\sigma^2<\infty)$.
+The central limit theorem states that the cumulative distribution function  (CDF)
+of the normalized random variable
+$$
+Z_n = \frac{\bar X_n - \mu}{\sigma/\sqrt{n}}
+$$
+converges to the standard normal CDF as $n\rightarrow\infty$.
+
+## a.
+Derive the expected value of the sample mean $\bar X_n=\frac{X_1+X_2+\ldots+X_n}{n}$.
+
+Since $\bar X_n = \frac{X_1 + X_2 + \ldots + X_n}{n}$ 
+##By linearity of expectation:
+
+$$E(\bar X_n) = \frac{1}{n} \sum_{i=1}^{n} E(X_i) = \frac{1}{n} \cdot n\mu = \mu$$
+
+The expected value of the sample mean equals is $\mu$.
+ 
+## b. 
+Derive the variance of the sample mean $\bar X_n=\frac{X_1+X_2+\ldots+X_n}{n}$.
+
+Since $X_1, \ldots, X_n$ are i.i.d.:
+
+$$Var(\bar X_n) = Var\left(\frac{1}{n}\sum_{i=1}^{n} X_i\right) 
+= \frac{1}{n^2} \sum_{i=1}^{n} Var(X_i) 
+= \frac{1}{n^2} \cdot n\sigma^2 = \frac{\sigma^2}{n}$$
+
+The variance of the sample mean decreases as $n$ increases.
+
+
+## c. 
+The central limit theorem makes few assumption on the distribution of the random variables $X_i$.
+Consider again the die-rolling experiment where $X_i$
+is the random variable giving the number in roll $i$.
+
+- Simulate Die Rolls: For each value of $n$ (where 
+$n=\{100,1000,10000\}$), simulate rolling a die 
+$n$ times.
+Record the mean of the $n$ rolls.
+
+- Repeat the above process $M=100$ times for each value of
+$n$. This will give you 100 sample means for each $n$.
+
+- Plot a histogram of the 100 sample means for each value of $n$. Observe the shape of the histograms.
+
+````{r}
+set.seed(42)
+M <- 100
+n_vals <- c(100, 1000, 10000)
+
+par(mfrow = c(1, 3))
+
+for (n in n_vals) {
+  sample_means <- replicate(M, mean(sample(1:6, n, replace = TRUE)))
+  hist(sample_means,
+       main  = paste("n =", n),
+       xlab  = "Sample Mean",
+       col   = "steelblue",
+       border = "white",
+       probability = TRUE)
+  curve(dnorm(x, mean = 3.5, sd = sqrt(35/12 / n)),
+        add = TRUE, col = "red", lwd = 2)
+}
+````
+
+
+- Discuss how the distribution of the sample means changes as $n$ increases. Comment on whether the histograms appear to approach a normal distribution as $n$, illustrating the Central Limit Theorem.
+
+As $n$ increases from 100 to 10000, the histograms of sample means 
+become narrower and more symmetric, increasingly resembling a normal distribution centered at $\mu = 3.5$.
+For $n = 100$, the histogram is already roughly bell-shaped.
+For $n = 10000$, it aligns almost perfectly with the normal curve.
+
+This illustrates the Central Limit Theorem — regardless of the original discrete uniform distribution of die rolls, the distribution of the sample mean approaches normality as $n$ grows.
+
+## d. 
+Compute expected value $\mu$ and the variance  $\sigma^2$ for the random variable $X_i$ (giving the number in die-roll $i$), which follows a discrete uniform distribution.
+
+##For a discrete uniform distribution on $\{1, 2, 3, 4, 5, 6\}$:
+
+$$\mu = E(X_i) = \frac{1+2+3+4+5+6}{6} = \frac{21}{6} = 3.5$$
+
+$$\sigma^2 = Var(X_i) = \frac{(6^2 - 1)}{12} = \frac{35}{12} \approx 2.917$$
+
+## e.
+Now that you computed $\mu$ and $\sigma^2$, 
+consider $Z_n$.
+
+#mu    <- 3.5
+#sigma^2 <- 35/12
+
+- For each value of  $n$ (where $n=\{100,1000,10000\}$)
+ and for $M=\{100,1000,10000\}$ replications, simulate the rolling of $n$ dice and calculate the $Z_n$.
+
+- Plot histograms of $Z_n$ for each combination of 
+$n$ and  $M$.
+```{r}
+set.seed(42)
+mu     <- 3.5
+sigma2 <- 35/12
+n_vals <- c(100, 1000, 10000)
+M_vals <- c(100, 1000, 10000)
+
+par(mfrow = c(3, 3), mar = c(4, 4, 2, 1))  # 3x3 grid of plots
+
+for (n in n_vals) {
+  for (M in M_vals) {
+    
+    # Calculate Zn for M replications
+    Zn <- replicate(M, {
+      rolls <- sample(1:6, n, replace = TRUE)
+      (mean(rolls) - mu) / sqrt(sigma2 / n)
+    })
+    
+    # Plot histogram
+    hist(Zn,
+         main    = paste("n =", n, ", M =", M),
+         xlab    = expression(Z[n]),
+         col     = "steelblue",
+         border  = "white",
+         probability = TRUE,
+         breaks  = 30)
+    
+    # Add standard normal curve in red
+    curve(dnorm(x), add = TRUE, col = "red", lwd = 2)
+  }
+}
+```
+
+- Discuss how the distribution of $Z_n$
+changes as  $n$  and  $M$ increase.
+Comment on whether the distributions of 
+$Z_n$ appear to approach a normal distribution, illustrating the Central Limit Theorem.
+
+1. As $n$ and $M$ increase, the distribution of $Z_n$ approaches 
+the standard normal distribution.
+
+2. For larger $n$, the histogram of $Z_n$ fits the red standard normal curve more precisely. This is the direct illustration of the CLT.
+
+3. Larger $M$ gives more replications, producing a smoother and more accurate histogram. However, $M$ does not affect the underlying distribution — it only reduces the visual noise in the plot.
+
+For small $n = 100$, the histogram is already roughly normal but slightly irregular.
+  
+For large $n = 10000$, the histogram aligns almost perfectly with the standard normal curve regardless of $M$.
+
+# 5. Readable and efficient code (1 points)
+
+Read over the code below. 
+
+## a. 
+Explain (in text) what the code does.
+
+##CODE BLOCK-1
+The code starts by generating two random vectors $x$ and $z$ of 
+length 100. It then runs through 4 steps where in each step it 
+first checks whether enough values in $x$ are above a certain 
+threshold.
+
+Step 1- At least one value must be above 0.001
+Step 2- At least two values must be above 0.002, and so on.
+
+If this condition is not met the code stops and throws 
+an error. If the condition is satisfied, it fits a linear 
+regression of $x$ on $z$, extracts the residuals, and updates 
+$x$ as a sine transformation of the residuals plus a small offset.
+
+The final value of $x$ after all 4 steps is returned.
+
+##CODE BLOCK-2
+This code generates 1000 observations where $y = 2 + x + \epsilon$ 
+and performs 4-fold cross-validation.
+
+The data is split into 4 equal parts of 250 observations. In each step one part is left out as a test set.
+
+A linear model is trained on the remaining data, predictions are made on the left-out part, and the RMSE is calculated. 
+
+The result is a vector of 4 RMSE values, one for each fold.
+
+## b.
+Explain (in text) what you would change to make the code more readable.
+
+##FOR CODE BLOCK-1
+The main issue is that the same sequence of operations is repeated 4 times with only small changes in the numbers.This could simply be replaced with a for loop where the step number $i$ controls the threshold and transformation.
+
+##FOR CODE BLOCK-2
+In this the same pattern repeats 4 times, only the row indices 
+change. A for loop with a variable for the fold size would 
+make this much cleaner. The separate variable names fit1, fit2 and so on are also unnecessary since only the RMSE value needs to 
+be stored at the end of each step.
+
+## c.
+Change the code according to b. and wrap it in a function. This function should have at most 10 lines (without adding commands to more lines such as `x <- 1; y <- 2`. Such commands will count as 2 lines!). Check that the function called on the same input outputs the same as the provided code.
+
+##REWRITING THE CODE BLOCK-1
+```{r}
+iterative_regression <- function(x, z) {
+  for (i in 1:4) {
+    if (sum(x >= i * 0.001) < i)
+      stop(paste("step", i, "requires", i,
+           "observation(s) with value >=", i * 0.001))
+    x <- i * sin(lm(x ~ z)$residuals) + i * 0.01
+  }
+  x
+}
+
+set.seed(1)
+x <- rnorm(100)
+z <- rnorm(100)
+iterative_regression(x, z)
+```
+
+```{r}
+set.seed(1)
+x <- rnorm(100)
+z <- rnorm(100)
+if (sum(x >= .001) < 1) {
+  stop("step 1 requires 1 observation(s) with value >= .001")
+}
+fit <- lm(x ~ z)
+r <- fit$residuals
+x <- sin(r) + .01
+if (sum(x >= .002) < 2) {
+  stop("step 2 requires 2 observation(s) with value >= .002")
+}
+fit <- lm(x ~ z)
+r <- fit$residuals
+x <- 2 * sin(r) + .02
+if (sum(x >= .003) < 3) {
+  stop("step 3 requires 3 observation(s) with value >= .003")
+}
+fit <- lm(x ~ z)
+r <- fit$residuals
+x <- 3 * sin(r) + .03
+if (sum(x >= .004) < 4) {
+  stop("step 4 requires 4 observation(s) with value >= .004")
+}
+fit <- lm(x ~ z)
+r <- fit$residuals
+x <- 4 * sin(r) + .04
+x
+```
+##REWRITING THE CODE BLOCK-2
+```{r}
+cross_val_rmse <- function(df, k = 4) {
+  fold_size <- nrow(df) / k
+  rmse_vals <- numeric(k)
+  for (i in 1:k) {
+    idx <- ((i - 1) * fold_size + 1):(i * fold_size)
+    fit <- lm(y ~ x, data = df[-idx, ])
+    preds <- predict(fit, newdata = df[idx, ])
+    rmse_vals[i] <- sqrt(mean((preds - df[idx, "y"])^2))
+  }
+  rmse_vals
+}
+
+set.seed(1)
+x <- rnorm(1000)
+y <- 2 + x + rnorm(1000)
+df <- data.frame(x, y)
+cross_val_rmse(df)
+```
+
+
+
+```{r}
+set.seed(1) 
+x <- rnorm(1000)
+y <- 2 + x + rnorm(1000)
+df <- data.frame(x, y)
+
+cat("Step", 1, "\n")
+fit1 <- lm(y ~ x, data = df[-(1:250),])
+p1 <- predict(fit1, newdata = df[(1:250),])
+r <- sqrt(mean((p1 - df[(1:250),"y"])^2))  
+
+cat("Step", 2, "\n")
+fit2 <- lm(y ~ x, data = df[-(251:500),])
+p2 <- predict(fit2, newdata = df[(251:500),])
+r <- c(r, sqrt(mean((p2 - df[(251:500),"y"])^2)))
+
+cat("Step", 3, "\n")
+fit3 <- lm(y ~ x, data = df[-(501:750),])
+p3 <- predict(fit3, newdata = df[(501:750),])
+r <- c(r, sqrt(mean((p3 - df[(501:750),"y"])^2)))
+
+cat("Step", 4, "\n")
+fit4 <- lm(y ~ x, data = df[-(751:1000),])
+p4 <- predict(fit4, newdata = df[(751:1000),])
+r <- c(r, sqrt(mean((p4 - df[(751:1000),"y"])^2)))  
+r
+```
+
+
+# 6. Measuring and improving performance (2 points)
+
+Have a look at the code of the function below. It is a function for performing a Kruskal-Wallis test, a robust non-parametric method for testing whether samples come from the same distribution. (Note: we assume no missing values are present in `x`). 
+```{r}
+kwtest <- function (x, g, ...) 
+{
+    if (is.list(x)) {
+        if (length(x) < 2L) 
+            stop("'x' must be a list with at least 2 elements")
+        if (!missing(g)) 
+            warning("'x' is a list, so ignoring argument 'g'")
+        if (!all(sapply(x, is.numeric))) 
+            warning("some elements of 'x' are not numeric and will be coerced to numeric")
+        k <- length(x)
+        l <- lengths(x)
+        if (any(l == 0L)) 
+            stop("all groups must contain data")
+        g <- factor(rep.int(seq_len(k), l))
+        x <- unlist(x)
+    }
+    else {
+        if (length(x) != length(g)) 
+            stop("'x' and 'g' must have the same length")
+        g <- factor(g)
+        k <- nlevels(g)
+        if (k < 2L) 
+            stop("all observations are in the same group")
+    }
+    n <- length(x)
+    if (n < 2L) 
+        stop("not enough observations")
+    r <- rank(x)
+    TIES <- table(x)
+    STATISTIC <- sum(tapply(r, g, sum)^2/tapply(r, g, length))
+    STATISTIC <- ((12 * STATISTIC/(n * (n + 1)) - 3 * (n + 1))/(1 - 
+        sum(TIES^3 - TIES)/(n^3 - n)))
+    PARAMETER <- k - 1L
+    PVAL <- pchisq(STATISTIC, PARAMETER, lower.tail = FALSE)
+    names(STATISTIC) <- "Kruskal-Wallis chi-squared"
+    names(PARAMETER) <- "df"
+    RVAL <- list(statistic = STATISTIC, parameter = PARAMETER, 
+        p.value = PVAL, method = "Kruskal-Wallis rank sum test")
+    return(RVAL)
+}
+```
+
+## a. 
+Write a pseudo code outlining what the function does.
+
+### Psuedo code for `kwtest()`:
+1. If `x` is a list:
+  a. Assert `x` has at least 2 elements
+  b. Warn that `g` will be ignored, if provided
+  c. Note that all elements will be coerced to numeric if not already
+  d. Set variables: `k` is the number of groups, `l` is a list of lengths of each 
+      group (make sure each group has data), `g` is a factor of group membership,
+      and `x` is a flat list of all samples, ungrouped.
+2. If `x` is not a list: assume x is a list of samples, and g is a vector of group membership
+  a. Check `x` ands `g` have the same length
+  b. Convert `g` to a factor, assuming its levels are indicators of group membership
+  c. Set `k` to the number of groups (levels of `g`) and check that there are at least 2 groups.
+3. Check that there are at least 2 observations in total.
+4. Rank the values in `x` and store in `r`.
+5. Create a table of ties in `x` and store in `TIES`.
+6. Compute the Kruskal-Wallis test statistic using the ranks and group membership.
+7. Adjust the test statistic for ties.
+8. Set the degrees of freedom parameter to `k - 1`.
+9. Compute the p-value using the chi-squared distribution.
+10. Return a list containing the test statistic, degrees of freedom, p-value, and method name.
+
+
+## b. 
+For example data, call the function in two ways: once using `x` as a list and once using `x` as a vector with a corresponding `g` argument. Ensure that the two different function calls return the same thing by aligning the inputs.
+```{r}
+v1 <- kwtest(x = list(c(1, 2, 3), c(4, 5, 6, 7)), g = NULL)
+v2 <- kwtest(x = c(1, 2, 3, 4, 5, 6, 7), g = c(rep(1, 3), rep(2, 4)))
+v1
+v2
+```
+
+
+## c. 
+Make a faster version of `kwtest()` that only computes the Kruskal-Wallis  **test statistic** when the input is a numeric variable `x` and a variable `g` which gives the group membership. You can try simplifying the function above or by coding from the mathematical definition (see https://en.wikipedia.org/wiki/Kruskal%E2%80%93Wallis_one-way_analysis_of_variance). This function should also perform some checks to ensure the correctness of the inputs (use `kwtest()` as inspiration).
+```{r}
+fast_kw_statistic <- function(x, g) {
+  if (!is.numeric(x)) 
+    stop("'x' must be numeric")
+  if (length(x) != length(g)) 
+    stop("'x' and 'g' must have the same length")
+  g <- factor(g)
+  k <- nlevels(g)
+  if (k < 2L) 
+    stop("all observations are in the same group")
+  n <- length(x)
+  if (n < 2L) 
+    stop("not enough observations")
+  
+  r <- rank(x)
+  TIES <- table(x)
+  
+  STATISTIC <- sum(tapply(r, g, sum)^2/tapply(r, g, length))
+  STATISTIC <- ((12 * STATISTIC/(n * (n + 1)) - 3 * (n + 1))/(1 - 
+      sum(TIES^3 - TIES)/(n^3 - n)))
+  
+  return(STATISTIC)
+}
+```
+
+## d. 
+Consider the following scenario. You have samples available from multiple experiments $m=1000$ where you collect the numerical values for the quantity of interest `x` and the group membership for $n$ individuals. The first $20$ individuals in each sample belong to group 1, the following $20$ individuals in each sample belong to group 2, the last $10$ individuals in each sample belong to group 3. Use the following code to simulate such a data structure:
+```{r}
+set.seed(1234)
+m <- 1000 # number of repetitions
+n <- 50   # number of individuals
+X <- matrix(rt(m * n, df = 10), nrow = m)
+grp <- rep(1:3, c(20, 20, 10))
+```
+  Write a function which performs the Kruskal-Wallis test using the function             `stats:::kruskal.test.default()` for $m$ repeated experiments and returns a vector of $m$ test statistics. The input of this function are a matrix `X` with $m$ rows and $n$ columns and a vector `g` which gives the grouping. 
+```{r}
+func_d <- function(X, g) {
+  res <- sapply(1:nrow(X), function(i) {
+    stats:::kruskal.test.default(X[i, ], g)$statistic
+  })
+  return(res)
+}
+```
+
+
+## e. 
+Write a function which performs the Kruskal-Wallis test using the function in point c. for $m$ repeated experiments and returns a vector of $m$ test statistics.
+The input of this function are a matrix `X` with $m$ rows and $n$ columns and a vector `g` which gives the grouping. 
+```{r}
+func_e <- function(X, g) {
+  res <- sapply(1:nrow(X), function(i) {
+    fast_kw_statistic(X[i, ], g)
+  })
+  return(res)
+}
+```
+
+## f. 
+Compare the performance of the two approaches using a benchmarking package on the data generated above. Comment on the results.
+```{r}
+benchmark_res <- microbenchmark(
+  kruskal = func_d(X, grp),
+  fast_kw = func_e(X, grp),
+  times = 10
+)
+summary(benchmark_res)
+```
+The 'fast' version of the function takes around 100-130 microseconds less than the version using `kruskal.test.default()`. This is likely because the `kruskal.test.default()` function computes additional information such as the p-value and degrees of freedom, while the `fast_kw_statistic()` function only computes the test statistic.
+
+## g. 
+Now consider vectorizing the function in point c. Compare this approach to the other two.
+Comment on the results.
+```{r}
+func_g_vectorized <- function(X, g) {
+  n <- ncol(X) # number of observations per experiment
+  m <- nrow(X) # number of experiments
+  g <- factor(g)
+  k <- nlevels(g)
+
+  # ranks of each row
+  # need to transpose result of apply to get back to original shape
+  R <- t(apply(X, 1, rank))
+
+  # group indicator matrix:
+  # number of rows == number of obs per exp.
+  # number of columns == number of groups
+  g_ind_mat <- model.matrix(~ g - 1)
+
+  # group rank sums for all rows:
+  # m*n X n*k => m*k matrix of group rank sums for each row
+  group_rank_sums <- R %*% g_ind_mat
+
+  group_sizes <- as.vector(table(g))
+
+  # Calculating the test statistic for all rows at once:
+  # more explicit than dividing by group_sizes and relying on R recycling
+  STATISTIC <- rowSums(group_rank_sums^2 /
+                         matrix(group_sizes, nrow = m, ncol = k, byrow = TRUE))
+  ties_num <- apply(X, 1, function(row) sum(table(row)^3 - table(row)))
+  ties_denom <- n^3 - n
+  ties_correction <- 1 - ties_num / ties_denom
+
+  STATISTIC <- ((12 * STATISTIC/(n * (n + 1)) - 3 * (n + 1)) / ties_correction)
+
+  return(STATISTIC)
+}
+```
+
+Now, we can benchmark this vectorized version against the previous two:
+```{r}
+benchmark_res <- microbenchmark(
+  kruskal = func_d(X, grp),
+  fast_kw = func_e(X, grp),
+  vectorized_kw = func_g_vectorized(X, grp),
+  times = 10
+)
+summary(benchmark_res)
+```
+
+The vectorized version is not actually faster, since the vectorization only
+reduces possibly the time to calculate group sums. The bottleneck is likely
+the ranking and counting steps, which are still done row-wise via apply().
+The reason the vectorized version is actually slower than the non-vectorized
+version is likely the extra memory/ overhead involved with creating extra
+matrices to do the multiplication operations with.
