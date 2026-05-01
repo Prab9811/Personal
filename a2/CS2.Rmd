@@ -3,7 +3,6 @@ title: "Case Study 2"
 author: "First Name, Last Name"
 date: "2026-04-02"
 output:
-  pdf_document: default
   html_document:
     df_print: paged
 ---
