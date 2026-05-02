@@ -316,11 +316,11 @@ Introduce continent and subcontinent (or region) data for each country.
 - Merge this information into the dataset, naming the final dataset `df_vars`. Make sure you are not losing any of the countries in your original data set when merging.
 
 ```{r load-continent-subcontinent}
-continent_raw <- read_csv("country_and_area_data.csv", show_col_types = FALSE)
+continent_raw <- read_csv("country_and_area_data.csv", show_col_types = FALSE, na=c("", "-","#N/A"))
 
 continent_data <- continent_raw %>%
   select(
-    iso3 = `iso_alpha3 _code`,
+    iso3 = iso_alpha3_code,
     continent = continent,
     region = region_1
   ) %>%
@@ -369,12 +369,12 @@ The distribution of income levels in the world is not uniform across categories.
 - Analyze the distribution of income status across continents by computing absolute and relative frequencies. Comment on the findings.
 ```{r income-continent-distribution}
 income_distribution <- df_vars %>%
+  filter(!is.na(income_level)) %>%
   count(continent, income_level, name = "absolute_freq") %>%
   group_by(continent) %>%
-  mutate(relative_freq_pct = round(100 * absolute_freq / sum(absolute_freq), 2)) %>%
-  filter(!is.na(income_level))
+  mutate(relative_freq_pct = round(100 * absolute_freq / sum(absolute_freq), 2))
 
-kable(income_distribution, caption = "Distribution of income status across continents. Note that countries without income level distinction are not shown, so percentages may not sum to 100% for each continent.")
+kable(income_distribution, caption = "Distribution of income status across continents among countries with known income classification.")
 ```
 
 Europe has the lowest spread of income groups, containing only countries with 'High' and 'Upper middle' income status. North America, South America, and Oceania have countries within all income groups except for 'Low' income, and Asia and Africa have countries from all income groups. The continent of Africa has the highest proportion of low income countries, at 38.17%. Europe has the highest proportion of high income countries, at 79.17%. Oceania has the most even spread of groups among the categories present in the continent, with 42.86% of countries in the high income class, and 23.81% in both the lower- and upper-middle income classes.

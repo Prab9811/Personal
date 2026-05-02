@@ -1,4 +1,4 @@
-﻿country _or_area,iso_alpha3 _code,m49_code,region_1,region_2,continent,population_rank,population,population_percentage_ of_the_world,date
+﻿country_or_area,iso_alpha3_code,m49_code,region_1,region_2,continent,population_rank,population,population_percentage_of_the_world,date
 Afghanistan,AFG,4,Southern Asia,#N/A,Asia,43,32890171,0.00414,1/07/2020
 Åland Islands,ALA,248,Northern Europe,#N/A,Europe,–,30344,0.00000382,31/12/2021
 Albania,ALB,8,Southern Europe,#N/A,Europe,135,2829741,0.000356,1/01/2021

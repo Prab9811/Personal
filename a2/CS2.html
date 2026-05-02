@@ -2452,7 +2452,7 @@ in your original data set when merging.</li>
 
 continent_data &lt;- continent_raw %&gt;%
   select(
-    iso3 = `iso_alpha3 _code`,
+    iso3 = iso_alpha3_code,
     continent = continent,
     region = region_1
   ) %&gt;%
