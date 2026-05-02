@@ -1,6 +1,10 @@
 ---
 title: "Case Study 2"
-author: "First Name, Last Name"
+subtitle: "AKSTA Statistical Computing"
+author:
+  - "Singh, Prabhat"
+  - "Campbell, Lucas"
+  - "Balan, Victor"
 date: "2026-04-02"
 output:
   html_document:
@@ -14,7 +18,6 @@ knitr::opts_chunk$set(echo = TRUE)
 
 **DISCLAIMER**: In the case students did not contribute equally, include a disclaimer stating what each student's contribution was.
 
-
 The CIA World Factbook provides intelligence on various aspects of 266 world entities, including history, people, government, economy, energy, geography, environment, communications, transportation, military, terrorism, and transnational issues. This case study involves analyzing world data from 2020, focusing on:
 
 - **Education Expenditure (% of GDP)**
@@ -26,9 +29,32 @@ The data was sourced from the [CIA World Factbook Archives](https://www.cia.gov/
 ```{r load-libraries}
 library(dplyr)
 library(readr)
+library(readxl)
 library(tidyr)
 library(knitr)
 ```
+
+**AI DISCLAIMER**: Below is a table noting our use of generative AI systems in this report.
+```{r ai-table, echo=FALSE}
+
+ai_usage_table <- data.frame(
+  "AI usage" = c("Correcting faulty code", "Improving existing code", 
+                 "Generating new code", "Layout and formatting", "Text correction"),
+  A = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
+  B = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
+  C = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
+  D = c("little", "little", "medium", "little", "none"),
+  E = c("little", "little", "little", "little", "none"),
+  F = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
+  G = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
+  H = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
+  I = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
+  check.names = FALSE
+)
+
+kable(ai_usage_table, caption = "Table disclosing AI usage")
+```
+
 
 # Tasks:
 
@@ -235,36 +261,25 @@ cat("Countries with ISO codes after backup:", countries_with_iso_final, "\n")
 ### Loading World Bank Income Classification
 
 ```{r load-wb-income}
-income_raw <- read_csv2("world_bank_income.csv", show_col_types = FALSE)
+income_raw <- read_excel("world_bank_income.xlsx")
 
 income_data <- income_raw %>%
   select(
-    country = Economy,
-    iso3c = Code,
+    iso3 = Code,
     income_level = `Income group`
   ) %>%
-  filter(!is.na(income_level)) %>%
-  mutate(
-    income_group = case_when(
-      income_level == "Low income" ~ "L",
-      income_level == "Lower middle income" ~ "LM",
-      income_level == "Upper middle income" ~ "UM",
-      income_level == "High income" ~ "H",
-      TRUE ~ NA_character_
-    )
-  ) %>%
-  select(iso3c, income_group, income_level)
+  filter(!is.na(income_level))
 
 cat("World Bank income data loaded:", nrow(income_data), "countries\n\n")
 cat("Income group distribution:\n")
-print(table(income_data$income_group))
+print(table(income_data$income_level))
 ```
 
 ### Merging Income Classification
 
 ```{r merge-income}
 merged_with_income <- merged_with_iso %>%
-  left_join(income_data, by = c("iso3" = "iso3c"))
+  left_join(income_data, by = "iso3")
 ```
 
 ### Verification: No Countries Lost
@@ -282,8 +297,8 @@ if (nrow(merged_data) == nrow(merged_with_income)) {
   cat("WARNING! Countries lost:", nrow(merged_data) - nrow(merged_with_income), "\n")
 }
 
-cat("\nCountries with income classification:", sum(!is.na(merged_with_income$income_group)), "\n")
-cat("Countries without income classification:", sum(is.na(merged_with_income$income_group)), "\n")
+cat("\nCountries with income classification:", sum(!is.na(merged_with_income$income_level)), "\n")
+cat("Countries without income classification:", sum(is.na(merged_with_income$income_level)), "\n")
 ```
 
 We used `left_join()` to merge the income data, which keeps all rows from our original merged dataset. Countries without income classification receive NA values but are still retained in the dataset. This ensures no data loss during the merging process.
@@ -297,8 +312,31 @@ kable(head(merged_with_income, 15), caption = "First 15 rows with income classif
 Introduce continent and subcontinent (or region) data for each country.
 
 - Find and download an appropriate online resource.
+  We used the dataset from https://www.kaggle.com/datasets/lukexun/country-area-continent-region-codes which contains country names, ISO codes, continent and region information.
 - Merge this information into the dataset, naming the final dataset `df_vars`. Make sure you are not losing any of the countries in your original data set when merging.
 
+```{r load-continent-subcontinent}
+continent_raw <- read_csv("country_and_area_data.csv", show_col_types = FALSE, na=c("", "-","#N/A"))
+
+continent_data <- continent_raw %>%
+  select(
+    iso3 = iso_alpha3_code,
+    continent = continent,
+    region = region_1
+  ) %>%
+  filter(!is.na(iso3))
+
+df_vars <- merged_with_income %>%
+  left_join(continent_data, by = "iso3")
+
+cat("Original merged data (Task c):", nrow(merged_with_income), "countries\n")
+cat("After adding continent and region:", nrow(df_vars), "countries\n\n")
+if (nrow(merged_with_income) == nrow(df_vars)) {
+  cat("SUCCESS! No countries were lost during merging.\n")
+} else {
+  cat("WARNING! Countries lost:", nrow(merged_with_income) - nrow(df_vars), "\n")
+}
+```
 
 
 ## e. Data Tidiness and Summary Statistics
@@ -306,15 +344,53 @@ Introduce continent and subcontinent (or region) data for each country.
 - Evaluate the tidiness of `df_vars`
 (observational units, variables, fixed vs. measured variables).
 Make adjustments to tidy the data, if necessary.
+```{r}
+kable(head(df_vars), caption = "Final merged dataset with all variables")
+```
+The final merged dataset adheres to tidy data principles by having each variable in its own column, each country as a distinct row. The entire dataset is one observational unit, and therefore exists as one table. Finally, the principles of tidy data say that "fixed variables should come first, followed by measured variables, each ordered so that related variables are contiguous. Rows can then be ordered by the first variable, breaking ties with the second and subsequent (fixed) variables."
+We will therefore reorder our columns with the fixed variables first, followed by the measured variables (everything else). The fixed variables are: country, iso3, continent, region. The measured variables are income level, education expenditure, youth unemployment, and net migration rate.
+Note that no observational unit shares the same fixed variable values, so we will not order the rows by the fixed variables.
+```{r reorder-columns}
+df_vars <- df_vars %>%
+  select(
+    country, iso3, continent, region, everything()
+  )
+
+kable(head(df_vars), caption = "Reordered dataset with fixed variables first")
+```
+
 
 - Create a frequency table for the income status variable and briefly interpret the results.
+```{r income-frequency}
+print(table(df_vars$income_level))
+```
+The distribution of income levels in the world is not uniform across categories. Perhaps surprisingly, High income is the largest group with `r df_vars %>% filter(income_level == "High income") %>% nrow()` countries. This could be an indicator that the world's economic development is a tide that lifts many boats.
 
 - Analyze the distribution of income status across continents by computing absolute and relative frequencies. Comment on the findings.
+```{r income-continent-distribution}
+income_distribution <- df_vars %>%
+  filter(!is.na(income_level)) %>%
+  count(continent, income_level, name = "absolute_freq") %>%
+  group_by(continent) %>%
+  mutate(relative_freq_pct = round(100 * absolute_freq / sum(absolute_freq), 2))
+
+kable(income_distribution, caption = "Distribution of income status across continents among countries with known income classification.")
+```
+
+Europe has the lowest spread of income groups, containing only countries with 'High' and 'Upper middle' income status. North America, South America, and Oceania have countries within all income groups except for 'Low' income, and Asia and Africa have countries from all income groups. The continent of Africa has the highest proportion of low income countries, at 38.17%. Europe has the highest proportion of high income countries, at 79.17%. Oceania has the most even spread of groups among the categories present in the continent, with 42.86% of countries in the high income class, and 23.81% in both the lower- and upper-middle income classes.
+
 
 - Using the distribution of income status across continents, identify which countries are the only ones in their income group across the continent. Discuss briefly.
+```{r unique-income-continent}
+unique_income_continent <- df_vars %>%
+  filter(!is.na(income_level), !is.na(continent)) %>%
+  group_by(continent, income_level) %>%
+  filter(n() == 1) %>% ungroup() %>%
+  select(country, continent, income_level)
 
-
-
+kable(unique_income_continent, caption = "Countries that are the only ones in their income group across their continent")
+```
+As seen in the table above, Bolivia is the only Lower middle income country in South America, and Seychelles is the only High income country in Africa. Bolivia's position may reflect its economic challenges compared to its neighbors, which are mostly upper middle or high income. Seychelles being the only high income country in Africa highlights its relative wealth and development compared to other African nations, which may be due to its tourism industry and small population.
 
 
 ## f. Further Summary Statistics and Insights

@@ -9,7 +9,9 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="First Name, Last Name" />
+<meta name="author" content="Singh, Prabhat" />
+<meta name="author" content="Campbell, Lucas" />
+<meta name="author" content="Balan, Victor" />
 
 <meta name="date" content="2026-04-02" />
 
@@ -1622,7 +1624,10 @@ display: none;
 
 
 <h1 class="title toc-ignore">Case Study 2</h1>
-<h4 class="author">First Name, Last Name</h4>
+<h3 class="subtitle">AKSTA Statistical Computing</h3>
+<h4 class="author">Singh, Prabhat</h4>
+<h4 class="author">Campbell, Lucas</h4>
+<h4 class="author">Balan, Victor</h4>
 <h4 class="date">2026-04-02</h4>
 
 </div>
@@ -1632,7 +1637,7 @@ display: none;
 uploaded in TUWEL by the deadline. Refrain from using explanatory
 comments in the R code chunks but write them as text instead. Points
 will be deducted if the submitted file is not in a decent form.</em></p>
-<p><strong>DISCLAIMER</strong>: In case students did not contribute
+<p><strong>DISCLAIMER</strong>: In the case students did not contribute
 equally, include a disclaimer stating what each student’s contribution
 was.</p>
 <p>The CIA World Factbook provides intelligence on various aspects of
@@ -1659,8 +1664,102 @@ data manipulation, while any package can be used for importing data.</p>
 ## 
 ##     intersect, setdiff, setequal, union</code></pre>
 <pre class="r"><code>library(readr)
+library(readxl)
 library(tidyr)
 library(knitr)</code></pre>
+<p><strong>AI DISCLAIMER</strong>: Below is a table noting our use of
+generative AI systems in this report.</p>
+<table style="width:100%;">
+<caption>Table disclosing AI usage</caption>
+<colgroup>
+<col width="22%" />
+<col width="9%" />
+<col width="9%" />
+<col width="9%" />
+<col width="6%" />
+<col width="6%" />
+<col width="9%" />
+<col width="9%" />
+<col width="9%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">AI usage</th>
+<th align="left">A</th>
+<th align="left">B</th>
+<th align="left">C</th>
+<th align="left">D</th>
+<th align="left">E</th>
+<th align="left">F</th>
+<th align="left">G</th>
+<th align="left">H</th>
+<th align="left">I</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Correcting faulty code</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">little</td>
+<td align="left">little</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+</tr>
+<tr class="even">
+<td align="left">Improving existing code</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">little</td>
+<td align="left">little</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+</tr>
+<tr class="odd">
+<td align="left">Generating new code</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">medium</td>
+<td align="left">little</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+</tr>
+<tr class="even">
+<td align="left">Layout and formatting</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">little</td>
+<td align="left">little</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+</tr>
+<tr class="odd">
+<td align="left">Text correction</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">none</td>
+<td align="left">none</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+<td align="left">TODO FILL</td>
+</tr>
+</tbody>
+</table>
 <div id="tasks" class="section level1">
 <h1>Tasks:</h1>
 <div id="a.-data-import-and-cleaning" class="section level2">
@@ -1763,6 +1862,9 @@ removed.</p>
 <li><code>rawdata_373.csv</code> which contains the (estimated) youth
 unemployment rate (15-24) per country</li>
 </ul>
+</div>
+<div id="youth-unemployment-rawdata_373.csv" class="section level3">
+<h3>Youth Unemployment (rawdata_373.csv)</h3>
 <pre class="r"><code>youth_raw &lt;- read_csv(&quot;rawdata_373.csv&quot;, show_col_types = FALSE)
 
 youth_data &lt;- youth_raw %&gt;%
@@ -1830,6 +1932,9 @@ whitespace which was removed using <code>trimws()</code>.</p>
 <li><code>rawdata_347.txt</code> which contains (estimated) net
 migration rate per country.</li>
 </ul>
+</div>
+<div id="net-migration-rate-rawdata_347.txt" class="section level3">
+<h3>Net Migration Rate (rawdata_347.txt)</h3>
 <pre class="r"><code>migration_lines &lt;- readLines(&quot;rawdata_347.txt&quot;)
 migration_lines &lt;- migration_lines[-(1:2)]
 
@@ -2136,39 +2241,28 @@ cat(&quot;Countries with ISO codes after backup:&quot;, countries_with_iso_final
 </div>
 <div id="loading-world-bank-income-classification" class="section level3">
 <h3>Loading World Bank Income Classification</h3>
-<pre class="r"><code>income_raw &lt;- read_csv2(&quot;world_bank_income.csv&quot;, show_col_types = FALSE)</code></pre>
-<pre><code>## ℹ Using &quot;&#39;,&#39;&quot; as decimal and &quot;&#39;.&#39;&quot; as grouping mark. Use `read_delim()` for more control.</code></pre>
-<pre class="r"><code>income_data &lt;- income_raw %&gt;%
+<pre class="r"><code>income_raw &lt;- read_excel(&quot;world_bank_income.xlsx&quot;)
+
+income_data &lt;- income_raw %&gt;%
   select(
-    country = Economy,
-    iso3c = Code,
+    iso3 = Code,
     income_level = `Income group`
   ) %&gt;%
-  filter(!is.na(income_level)) %&gt;%
-  mutate(
-    income_group = case_when(
-      income_level == &quot;Low income&quot; ~ &quot;L&quot;,
-      income_level == &quot;Lower middle income&quot; ~ &quot;LM&quot;,
-      income_level == &quot;Upper middle income&quot; ~ &quot;UM&quot;,
-      income_level == &quot;High income&quot; ~ &quot;H&quot;,
-      TRUE ~ NA_character_
-    )
-  ) %&gt;%
-  select(iso3c, income_group, income_level)
+  filter(!is.na(income_level))
 
 cat(&quot;World Bank income data loaded:&quot;, nrow(income_data), &quot;countries\n\n&quot;)</code></pre>
 <pre><code>## World Bank income data loaded: 216 countries</code></pre>
 <pre class="r"><code>cat(&quot;Income group distribution:\n&quot;)</code></pre>
 <pre><code>## Income group distribution:</code></pre>
-<pre class="r"><code>print(table(income_data$income_group))</code></pre>
+<pre class="r"><code>print(table(income_data$income_level))</code></pre>
 <pre><code>## 
-##  H  L LM UM 
-## 87 25 50 54</code></pre>
+##         High income          Low income Lower middle income Upper middle income 
+##                  87                  25                  50                  54</code></pre>
 </div>
 <div id="merging-income-classification" class="section level3">
 <h3>Merging Income Classification</h3>
 <pre class="r"><code>merged_with_income &lt;- merged_with_iso %&gt;%
-  left_join(income_data, by = c(&quot;iso3&quot; = &quot;iso3c&quot;))</code></pre>
+  left_join(income_data, by = &quot;iso3&quot;)</code></pre>
 </div>
 <div id="verification-no-countries-lost" class="section level3">
 <h3>Verification: No Countries Lost</h3>
@@ -2181,31 +2275,30 @@ original data set when merging.</strong></p>
 <pre class="r"><code>cat(&quot;After adding income classification:&quot;, nrow(merged_with_income), &quot;countries\n\n&quot;)</code></pre>
 <pre><code>## After adding income classification: 227 countries</code></pre>
 <pre class="r"><code>if (nrow(merged_data) == nrow(merged_with_income)) {
-  cat(&quot;✅ SUCCESS! No countries were lost during merging.\n&quot;)
+  cat(&quot;SUCCESS! No countries were lost during merging.\n&quot;)
 } else {
-  cat(&quot;⚠️ WARNING! Countries lost:&quot;, nrow(merged_data) - nrow(merged_with_income), &quot;\n&quot;)
+  cat(&quot;WARNING! Countries lost:&quot;, nrow(merged_data) - nrow(merged_with_income), &quot;\n&quot;)
 }</code></pre>
-<pre><code>## ✅ SUCCESS! No countries were lost during merging.</code></pre>
-<pre class="r"><code>cat(&quot;\nCountries with income classification:&quot;, sum(!is.na(merged_with_income$income_group)), &quot;\n&quot;)</code></pre>
+<pre><code>## SUCCESS! No countries were lost during merging.</code></pre>
+<pre class="r"><code>cat(&quot;\nCountries with income classification:&quot;, sum(!is.na(merged_with_income$income_level)), &quot;\n&quot;)</code></pre>
 <pre><code>## 
 ## Countries with income classification: 215</code></pre>
-<pre class="r"><code>cat(&quot;Countries without income classification:&quot;, sum(is.na(merged_with_income$income_group)), &quot;\n&quot;)</code></pre>
+<pre class="r"><code>cat(&quot;Countries without income classification:&quot;, sum(is.na(merged_with_income$income_level)), &quot;\n&quot;)</code></pre>
 <pre><code>## Countries without income classification: 12</code></pre>
 <p>We used <code>left_join()</code> to merge the income data, which
 keeps all rows from our original merged dataset. Countries without
 income classification receive NA values but are still retained in the
 dataset. This ensures no data loss during the merging process.</p>
 <pre class="r"><code>kable(head(merged_with_income, 15), caption = &quot;First 15 rows with income classification&quot;)</code></pre>
-<table>
+<table style="width:100%;">
 <caption>First 15 rows with income classification</caption>
 <colgroup>
-<col width="25%" />
-<col width="17%" />
-<col width="15%" />
-<col width="11%" />
-<col width="4%" />
-<col width="10%" />
+<col width="28%" />
+<col width="19%" />
 <col width="16%" />
+<col width="12%" />
+<col width="4%" />
+<col width="17%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -2214,7 +2307,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <th align="right">youth_unemployment</th>
 <th align="right">net_migration</th>
 <th align="left">iso3</th>
-<th align="left">income_group</th>
 <th align="left">income_level</th>
 </tr>
 </thead>
@@ -2225,7 +2317,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">6.1</td>
 <td align="right">-3.7</td>
 <td align="left">CUB</td>
-<td align="left">UM</td>
 <td align="left">Upper middle income</td>
 </tr>
 <tr class="even">
@@ -2234,7 +2325,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">18.9</td>
 <td align="right">-20.9</td>
 <td align="left">FSM</td>
-<td align="left">LM</td>
 <td align="left">Lower middle income</td>
 </tr>
 <tr class="odd">
@@ -2243,7 +2333,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">1.3</td>
 <td align="right">-1.6</td>
 <td align="left">SLB</td>
-<td align="left">LM</td>
 <td align="left">Lower middle income</td>
 </tr>
 <tr class="even">
@@ -2253,7 +2342,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">0.0</td>
 <td align="left">MSR</td>
 <td align="left">NA</td>
-<td align="left">NA</td>
 </tr>
 <tr class="odd">
 <td align="left">Norway</td>
@@ -2261,7 +2349,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">9.7</td>
 <td align="right">4.0</td>
 <td align="left">NOR</td>
-<td align="left">H</td>
 <td align="left">High income</td>
 </tr>
 <tr class="even">
@@ -2270,7 +2357,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">9.4</td>
 <td align="right">2.8</td>
 <td align="left">DNK</td>
-<td align="left">H</td>
 <td align="left">High income</td>
 </tr>
 <tr class="odd">
@@ -2279,7 +2365,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">6.1</td>
 <td align="right">3.3</td>
 <td align="left">ISL</td>
-<td align="left">H</td>
 <td align="left">High income</td>
 </tr>
 <tr class="even">
@@ -2288,7 +2373,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">9.4</td>
 <td align="right">-1.2</td>
 <td align="left">SLE</td>
-<td align="left">L</td>
 <td align="left">Low income</td>
 </tr>
 <tr class="odd">
@@ -2297,7 +2381,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">15.3</td>
 <td align="right">-1.0</td>
 <td align="left">BLZ</td>
-<td align="left">UM</td>
 <td align="left">Upper middle income</td>
 </tr>
 <tr class="even">
@@ -2306,7 +2389,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">16.8</td>
 <td align="right">5.2</td>
 <td align="left">SWE</td>
-<td align="left">H</td>
 <td align="left">High income</td>
 </tr>
 <tr class="odd">
@@ -2315,7 +2397,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">6.9</td>
 <td align="right">-0.3</td>
 <td align="left">BOL</td>
-<td align="left">LM</td>
 <td align="left">Lower middle income</td>
 </tr>
 <tr class="even">
@@ -2324,7 +2405,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">47.1</td>
 <td align="right">-6.8</td>
 <td align="left">SWZ</td>
-<td align="left">LM</td>
 <td align="left">Lower middle income</td>
 </tr>
 <tr class="odd">
@@ -2333,7 +2413,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">20.6</td>
 <td align="right">0.8</td>
 <td align="left">CRI</td>
-<td align="left">H</td>
 <td align="left">High income</td>
 </tr>
 <tr class="even">
@@ -2342,7 +2421,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">34.4</td>
 <td align="right">-6.1</td>
 <td align="left">LSO</td>
-<td align="left">LM</td>
 <td align="left">Lower middle income</td>
 </tr>
 <tr class="odd">
@@ -2351,7 +2429,6 @@ dataset. This ensures no data loss during the merging process.</p>
 <td align="right">10.7</td>
 <td align="right">0.0</td>
 <td align="left">BTN</td>
-<td align="left">LM</td>
 <td align="left">Lower middle income</td>
 </tr>
 </tbody>
@@ -2363,27 +2440,445 @@ dataset. This ensures no data loss during the merging process.</p>
 <p>Introduce continent and subcontinent (or region) data for each
 country.</p>
 <ul>
-<li>Find and download an appropriate online resource.</li>
+<li>Find and download an appropriate online resource. We used the
+dataset from <a href="https://www.kaggle.com/datasets/lukexun/country-area-continent-region-codes" class="uri">https://www.kaggle.com/datasets/lukexun/country-area-continent-region-codes</a>
+which contains country names, ISO codes, continent and region
+information.</li>
 <li>Merge this information into the dataset, naming the final dataset
 <code>df_vars</code>. Make sure you are not losing any of the countries
 in your original data set when merging.</li>
 </ul>
+<pre class="r"><code>continent_raw &lt;- read_csv(&quot;country_and_area_data.csv&quot;, show_col_types = FALSE)
+
+continent_data &lt;- continent_raw %&gt;%
+  select(
+    iso3 = iso_alpha3_code,
+    continent = continent,
+    region = region_1
+  ) %&gt;%
+  filter(!is.na(iso3))
+
+df_vars &lt;- merged_with_income %&gt;%
+  left_join(continent_data, by = &quot;iso3&quot;)
+
+cat(&quot;Original merged data (Task c):&quot;, nrow(merged_with_income), &quot;countries\n&quot;)</code></pre>
+<pre><code>## Original merged data (Task c): 227 countries</code></pre>
+<pre class="r"><code>cat(&quot;After adding continent and region:&quot;, nrow(df_vars), &quot;countries\n\n&quot;)</code></pre>
+<pre><code>## After adding continent and region: 227 countries</code></pre>
+<pre class="r"><code>if (nrow(merged_with_income) == nrow(df_vars)) {
+  cat(&quot;SUCCESS! No countries were lost during merging.\n&quot;)
+} else {
+  cat(&quot;WARNING! Countries lost:&quot;, nrow(merged_with_income) - nrow(df_vars), &quot;\n&quot;)
+}</code></pre>
+<pre><code>## SUCCESS! No countries were lost during merging.</code></pre>
 </div>
 <div id="e.-data-tidiness-and-summary-statistics" class="section level2">
 <h2>e. Data Tidiness and Summary Statistics</h2>
 <ul>
-<li><p>Evaluate the tidiness of <code>df_vars</code> (observational
-units, variables, fixed vs. measured variables). Make adjustments to
-tidy the data, if necessary.</p></li>
-<li><p>Create a frequency table for the income status variable and
-briefly interpret the results.</p></li>
-<li><p>Analyze the distribution of income status across continents by
-computing absolute and relative frequencies. Comment on the
-findings.</p></li>
-<li><p>Using the distribution of income status across continents,
-identify which countries are the only ones in their income group across
-the continent. Discuss briefly.</p></li>
+<li>Evaluate the tidiness of <code>df_vars</code> (observational units,
+variables, fixed vs. measured variables). Make adjustments to tidy the
+data, if necessary.</li>
 </ul>
+<pre class="r"><code>kable(head(df_vars), caption = &quot;Final merged dataset with all variables&quot;)</code></pre>
+<table style="width:100%;">
+<caption>Final merged dataset with all variables</caption>
+<colgroup>
+<col width="22%" />
+<col width="15%" />
+<col width="13%" />
+<col width="9%" />
+<col width="3%" />
+<col width="14%" />
+<col width="9%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">country</th>
+<th align="right">education_expenditure</th>
+<th align="right">youth_unemployment</th>
+<th align="right">net_migration</th>
+<th align="left">iso3</th>
+<th align="left">income_level</th>
+<th align="left">continent</th>
+<th align="left">region</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Cuba</td>
+<td align="right">12.8</td>
+<td align="right">6.1</td>
+<td align="right">-3.7</td>
+<td align="left">CUB</td>
+<td align="left">Upper middle income</td>
+<td align="left">North America</td>
+<td align="left">Caribbean</td>
+</tr>
+<tr class="even">
+<td align="left">Micronesia, Federated States of</td>
+<td align="right">12.5</td>
+<td align="right">18.9</td>
+<td align="right">-20.9</td>
+<td align="left">FSM</td>
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="left">Micronesia</td>
+</tr>
+<tr class="odd">
+<td align="left">Solomon Islands</td>
+<td align="right">9.9</td>
+<td align="right">1.3</td>
+<td align="right">-1.6</td>
+<td align="left">SLB</td>
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="left">Melanesia</td>
+</tr>
+<tr class="even">
+<td align="left">Montserrat</td>
+<td align="right">8.8</td>
+<td align="right">NA</td>
+<td align="right">0.0</td>
+<td align="left">MSR</td>
+<td align="left">NA</td>
+<td align="left">North America</td>
+<td align="left">Caribbean</td>
+</tr>
+<tr class="odd">
+<td align="left">Norway</td>
+<td align="right">7.9</td>
+<td align="right">9.7</td>
+<td align="right">4.0</td>
+<td align="left">NOR</td>
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="left">Northern Europe</td>
+</tr>
+<tr class="even">
+<td align="left">Denmark</td>
+<td align="right">7.8</td>
+<td align="right">9.4</td>
+<td align="right">2.8</td>
+<td align="left">DNK</td>
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="left">Northern Europe</td>
+</tr>
+</tbody>
+</table>
+<p>The final merged dataset adheres to tidy data principles by having
+each variable in its own column, each country as a distinct row. The
+entire dataset is one observational unit, and therefore exists as one
+table. Finally, the principles of tidy data say that “fixed variables
+should come first, followed by measured variables, each ordered so that
+related variables are contiguous. Rows can then be ordered by the first
+variable, breaking ties with the second and subsequent (fixed)
+variables.” We will therefore reorder our columns with the fixed
+variables first, followed by the measured variables (everything else).
+The fixed variables are: country, iso3, continent, region. The measured
+variables are income level, education expenditure, youth unemployment,
+and net migration rate. Note that no observational unit shares the same
+fixed variable values, so we will not order the rows by the fixed
+variables.</p>
+<pre class="r"><code>df_vars &lt;- df_vars %&gt;%
+  select(
+    country, iso3, continent, region, everything()
+  )
+
+kable(head(df_vars), caption = &quot;Reordered dataset with fixed variables first&quot;)</code></pre>
+<table style="width:100%;">
+<caption>Reordered dataset with fixed variables first</caption>
+<colgroup>
+<col width="22%" />
+<col width="3%" />
+<col width="9%" />
+<col width="11%" />
+<col width="15%" />
+<col width="13%" />
+<col width="9%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">country</th>
+<th align="left">iso3</th>
+<th align="left">continent</th>
+<th align="left">region</th>
+<th align="right">education_expenditure</th>
+<th align="right">youth_unemployment</th>
+<th align="right">net_migration</th>
+<th align="left">income_level</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Cuba</td>
+<td align="left">CUB</td>
+<td align="left">North America</td>
+<td align="left">Caribbean</td>
+<td align="right">12.8</td>
+<td align="right">6.1</td>
+<td align="right">-3.7</td>
+<td align="left">Upper middle income</td>
+</tr>
+<tr class="even">
+<td align="left">Micronesia, Federated States of</td>
+<td align="left">FSM</td>
+<td align="left">Oceania</td>
+<td align="left">Micronesia</td>
+<td align="right">12.5</td>
+<td align="right">18.9</td>
+<td align="right">-20.9</td>
+<td align="left">Lower middle income</td>
+</tr>
+<tr class="odd">
+<td align="left">Solomon Islands</td>
+<td align="left">SLB</td>
+<td align="left">Oceania</td>
+<td align="left">Melanesia</td>
+<td align="right">9.9</td>
+<td align="right">1.3</td>
+<td align="right">-1.6</td>
+<td align="left">Lower middle income</td>
+</tr>
+<tr class="even">
+<td align="left">Montserrat</td>
+<td align="left">MSR</td>
+<td align="left">North America</td>
+<td align="left">Caribbean</td>
+<td align="right">8.8</td>
+<td align="right">NA</td>
+<td align="right">0.0</td>
+<td align="left">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">Norway</td>
+<td align="left">NOR</td>
+<td align="left">Europe</td>
+<td align="left">Northern Europe</td>
+<td align="right">7.9</td>
+<td align="right">9.7</td>
+<td align="right">4.0</td>
+<td align="left">High income</td>
+</tr>
+<tr class="even">
+<td align="left">Denmark</td>
+<td align="left">DNK</td>
+<td align="left">Europe</td>
+<td align="left">Northern Europe</td>
+<td align="right">7.8</td>
+<td align="right">9.4</td>
+<td align="right">2.8</td>
+<td align="left">High income</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Create a frequency table for the income status variable and briefly
+interpret the results.</li>
+</ul>
+<pre class="r"><code>print(table(df_vars$income_level))</code></pre>
+<pre><code>## 
+##         High income          Low income Lower middle income Upper middle income 
+##                  86                  25                  51                  53</code></pre>
+<p>The distribution of income levels in the world is not uniform across
+categories. Perhaps surprisingly, High income is the largest group with
+86 countries. This could be an indicator that the world’s economic
+development is a tide that lifts many boats.</p>
+<ul>
+<li>Analyze the distribution of income status across continents by
+computing absolute and relative frequencies. Comment on the
+findings.</li>
+</ul>
+<pre class="r"><code>income_distribution &lt;- df_vars %&gt;%
+  count(continent, income_level, name = &quot;absolute_freq&quot;) %&gt;%
+  group_by(continent) %&gt;%
+  mutate(relative_freq_pct = round(100 * absolute_freq / sum(absolute_freq), 2)) %&gt;%
+  filter(!is.na(income_level))
+
+kable(income_distribution, caption = &quot;Distribution of income status across continents. Note that countries without income level distinction are not shown, so percentages may not sum to 100% for each continent.&quot;)</code></pre>
+<table>
+<caption>Distribution of income status across continents. Note that
+countries without income level distinction are not shown, so percentages
+may not sum to 100% for each continent.</caption>
+<thead>
+<tr class="header">
+<th align="left">continent</th>
+<th align="left">income_level</th>
+<th align="right">absolute_freq</th>
+<th align="right">relative_freq_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Africa</td>
+<td align="left">High income</td>
+<td align="right">1</td>
+<td align="right">1.82</td>
+</tr>
+<tr class="even">
+<td align="left">Africa</td>
+<td align="left">Low income</td>
+<td align="right">21</td>
+<td align="right">38.18</td>
+</tr>
+<tr class="odd">
+<td align="left">Africa</td>
+<td align="left">Lower middle income</td>
+<td align="right">23</td>
+<td align="right">41.82</td>
+</tr>
+<tr class="even">
+<td align="left">Africa</td>
+<td align="left">Upper middle income</td>
+<td align="right">8</td>
+<td align="right">14.55</td>
+</tr>
+<tr class="odd">
+<td align="left">Asia</td>
+<td align="left">High income</td>
+<td align="right">15</td>
+<td align="right">28.85</td>
+</tr>
+<tr class="even">
+<td align="left">Asia</td>
+<td align="left">Low income</td>
+<td align="right">4</td>
+<td align="right">7.69</td>
+</tr>
+<tr class="odd">
+<td align="left">Asia</td>
+<td align="left">Lower middle income</td>
+<td align="right">19</td>
+<td align="right">36.54</td>
+</tr>
+<tr class="even">
+<td align="left">Asia</td>
+<td align="left">Upper middle income</td>
+<td align="right">14</td>
+<td align="right">26.92</td>
+</tr>
+<tr class="odd">
+<td align="left">Europe</td>
+<td align="left">High income</td>
+<td align="right">38</td>
+<td align="right">79.17</td>
+</tr>
+<tr class="even">
+<td align="left">Europe</td>
+<td align="left">Upper middle income</td>
+<td align="right">8</td>
+<td align="right">16.67</td>
+</tr>
+<tr class="odd">
+<td align="left">North America</td>
+<td align="left">High income</td>
+<td align="right">20</td>
+<td align="right">52.63</td>
+</tr>
+<tr class="even">
+<td align="left">North America</td>
+<td align="left">Lower middle income</td>
+<td align="right">3</td>
+<td align="right">7.89</td>
+</tr>
+<tr class="odd">
+<td align="left">North America</td>
+<td align="left">Upper middle income</td>
+<td align="right">11</td>
+<td align="right">28.95</td>
+</tr>
+<tr class="even">
+<td align="left">Oceania</td>
+<td align="left">High income</td>
+<td align="right">9</td>
+<td align="right">42.86</td>
+</tr>
+<tr class="odd">
+<td align="left">Oceania</td>
+<td align="left">Lower middle income</td>
+<td align="right">5</td>
+<td align="right">23.81</td>
+</tr>
+<tr class="even">
+<td align="left">Oceania</td>
+<td align="left">Upper middle income</td>
+<td align="right">5</td>
+<td align="right">23.81</td>
+</tr>
+<tr class="odd">
+<td align="left">South America</td>
+<td align="left">High income</td>
+<td align="right">3</td>
+<td align="right">25.00</td>
+</tr>
+<tr class="even">
+<td align="left">South America</td>
+<td align="left">Lower middle income</td>
+<td align="right">1</td>
+<td align="right">8.33</td>
+</tr>
+<tr class="odd">
+<td align="left">South America</td>
+<td align="left">Upper middle income</td>
+<td align="right">7</td>
+<td align="right">58.33</td>
+</tr>
+</tbody>
+</table>
+<p>Europe has the lowest spread of income groups, containing only
+countries with ‘High’ and ‘Upper middle’ income status. North America,
+South America, and Oceania have countries within all income groups
+except for ‘Low’ income, and Asia and Africa have countries from all
+income groups. The continent of Africa has the highest proportion of low
+income countries, at 38.17%. Europe has the highest proportion of high
+income countries, at 79.17%. Oceania has the most even spread of groups
+among the categories present in the continent, with 42.86% of countries
+in the high income class, and 23.81% in both the lower- and upper-middle
+income classes.</p>
+<ul>
+<li>Using the distribution of income status across continents, identify
+which countries are the only ones in their income group across the
+continent. Discuss briefly.</li>
+</ul>
+<pre class="r"><code>unique_income_continent &lt;- df_vars %&gt;%
+  filter(!is.na(income_level), !is.na(continent)) %&gt;%
+  group_by(continent, income_level) %&gt;%
+  filter(n() == 1) %&gt;% ungroup() %&gt;%
+  select(country, continent, income_level)
+
+kable(unique_income_continent, caption = &quot;Countries that are the only ones in their income group across their continent&quot;)</code></pre>
+<table>
+<caption>Countries that are the only ones in their income group across
+their continent</caption>
+<thead>
+<tr class="header">
+<th align="left">country</th>
+<th align="left">continent</th>
+<th align="left">income_level</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Bolivia</td>
+<td align="left">South America</td>
+<td align="left">Lower middle income</td>
+</tr>
+<tr class="even">
+<td align="left">Seychelles</td>
+<td align="left">Africa</td>
+<td align="left">High income</td>
+</tr>
+</tbody>
+</table>
+<p>As seen in the table above, Bolivia is the only Lower middle income
+country in South America, and Seychelles is the only High income country
+in Africa. Bolivia’s position may reflect its economic challenges
+compared to its neighbors, which are mostly upper middle or high income.
+Seychelles being the only high income country in Africa highlights its
+relative wealth and development compared to other African nations, which
+may be due to its tourism industry and small population.</p>
 </div>
 <div id="f.-further-summary-statistics-and-insights" class="section level2">
 <h2>f. Further Summary Statistics and Insights</h2>
