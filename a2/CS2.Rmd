@@ -40,9 +40,9 @@ library(knitr)
 ai_usage_table <- data.frame(
   "AI usage" = c("Correcting faulty code", "Improving existing code", 
                  "Generating new code", "Layout and formatting", "Text correction"),
-  A = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
-  B = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
-  C = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
+  A = c("little", "little", "medium", "none", "none"),
+  B = c("little", "little", "none", "little ", "none"),
+  C = c("medium", "medium", "little", "none", "none"),
   D = c("little", "little", "medium", "little", "none"),
   E = c("little", "little", "little", "little", "none"),
   F = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
