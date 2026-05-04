@@ -1672,16 +1672,16 @@ generative AI systems in this report.</p>
 <table style="width:100%;">
 <caption>Table disclosing AI usage</caption>
 <colgroup>
-<col width="22%" />
-<col width="9%" />
-<col width="9%" />
-<col width="9%" />
-<col width="6%" />
-<col width="6%" />
-<col width="9%" />
-<col width="9%" />
-<col width="9%" />
-<col width="9%" />
+<col width="28%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="5%" />
+<col width="8%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -1705,10 +1705,10 @@ generative AI systems in this report.</p>
 <td align="left">medium</td>
 <td align="left">little</td>
 <td align="left">little</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
+<td align="left">medium</td>
+<td align="left">medium</td>
+<td align="left">none</td>
+<td align="left">none</td>
 </tr>
 <tr class="even">
 <td align="left">Improving existing code</td>
@@ -1717,10 +1717,10 @@ generative AI systems in this report.</p>
 <td align="left">medium</td>
 <td align="left">little</td>
 <td align="left">little</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
+<td align="left">none</td>
+<td align="left">none</td>
+<td align="left">none</td>
+<td align="left">none</td>
 </tr>
 <tr class="odd">
 <td align="left">Generating new code</td>
@@ -1729,10 +1729,10 @@ generative AI systems in this report.</p>
 <td align="left">little</td>
 <td align="left">medium</td>
 <td align="left">little</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
+<td align="left">none</td>
+<td align="left">none</td>
+<td align="left">none</td>
+<td align="left">little</td>
 </tr>
 <tr class="even">
 <td align="left">Layout and formatting</td>
@@ -1741,10 +1741,10 @@ generative AI systems in this report.</p>
 <td align="left">none</td>
 <td align="left">little</td>
 <td align="left">little</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
+<td align="left">none</td>
+<td align="left">none</td>
+<td align="left">none</td>
+<td align="left">none</td>
 </tr>
 <tr class="odd">
 <td align="left">Text correction</td>
@@ -1753,10 +1753,10 @@ generative AI systems in this report.</p>
 <td align="left">none</td>
 <td align="left">none</td>
 <td align="left">none</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
-<td align="left">TODO FILL</td>
+<td align="left">none</td>
+<td align="left">none</td>
+<td align="left">none</td>
+<td align="left">none</td>
 </tr>
 </tbody>
 </table>
@@ -2448,7 +2448,7 @@ information.</li>
 <code>df_vars</code>. Make sure you are not losing any of the countries
 in your original data set when merging.</li>
 </ul>
-<pre class="r"><code>continent_raw &lt;- read_csv(&quot;country_and_area_data.csv&quot;, show_col_types = FALSE)
+<pre class="r"><code>continent_raw &lt;- read_csv(&quot;country_and_area_data.csv&quot;, show_col_types = FALSE, na=c(&quot;&quot;, &quot;-&quot;,&quot;#N/A&quot;))
 
 continent_data &lt;- continent_raw %&gt;%
   select(
@@ -2692,16 +2692,15 @@ computing absolute and relative frequencies. Comment on the
 findings.</li>
 </ul>
 <pre class="r"><code>income_distribution &lt;- df_vars %&gt;%
+  filter(!is.na(income_level)) %&gt;%
   count(continent, income_level, name = &quot;absolute_freq&quot;) %&gt;%
   group_by(continent) %&gt;%
-  mutate(relative_freq_pct = round(100 * absolute_freq / sum(absolute_freq), 2)) %&gt;%
-  filter(!is.na(income_level))
+  mutate(relative_freq_pct = round(100 * absolute_freq / sum(absolute_freq), 2))
 
-kable(income_distribution, caption = &quot;Distribution of income status across continents. Note that countries without income level distinction are not shown, so percentages may not sum to 100% for each continent.&quot;)</code></pre>
+kable(income_distribution, caption = &quot;Distribution of income status across continents among countries with known income classification.&quot;)</code></pre>
 <table>
-<caption>Distribution of income status across continents. Note that
-countries without income level distinction are not shown, so percentages
-may not sum to 100% for each continent.</caption>
+<caption>Distribution of income status across continents among countries
+with known income classification.</caption>
 <thead>
 <tr class="header">
 <th align="left">continent</th>
@@ -2715,25 +2714,25 @@ may not sum to 100% for each continent.</caption>
 <td align="left">Africa</td>
 <td align="left">High income</td>
 <td align="right">1</td>
-<td align="right">1.82</td>
+<td align="right">1.89</td>
 </tr>
 <tr class="even">
 <td align="left">Africa</td>
 <td align="left">Low income</td>
 <td align="right">21</td>
-<td align="right">38.18</td>
+<td align="right">39.62</td>
 </tr>
 <tr class="odd">
 <td align="left">Africa</td>
 <td align="left">Lower middle income</td>
 <td align="right">23</td>
-<td align="right">41.82</td>
+<td align="right">43.40</td>
 </tr>
 <tr class="even">
 <td align="left">Africa</td>
 <td align="left">Upper middle income</td>
 <td align="right">8</td>
-<td align="right">14.55</td>
+<td align="right">15.09</td>
 </tr>
 <tr class="odd">
 <td align="left">Asia</td>
@@ -2763,67 +2762,67 @@ may not sum to 100% for each continent.</caption>
 <td align="left">Europe</td>
 <td align="left">High income</td>
 <td align="right">38</td>
-<td align="right">79.17</td>
+<td align="right">82.61</td>
 </tr>
 <tr class="even">
 <td align="left">Europe</td>
 <td align="left">Upper middle income</td>
 <td align="right">8</td>
-<td align="right">16.67</td>
+<td align="right">17.39</td>
 </tr>
 <tr class="odd">
 <td align="left">North America</td>
 <td align="left">High income</td>
 <td align="right">20</td>
-<td align="right">52.63</td>
+<td align="right">58.82</td>
 </tr>
 <tr class="even">
 <td align="left">North America</td>
 <td align="left">Lower middle income</td>
 <td align="right">3</td>
-<td align="right">7.89</td>
+<td align="right">8.82</td>
 </tr>
 <tr class="odd">
 <td align="left">North America</td>
 <td align="left">Upper middle income</td>
 <td align="right">11</td>
-<td align="right">28.95</td>
+<td align="right">32.35</td>
 </tr>
 <tr class="even">
 <td align="left">Oceania</td>
 <td align="left">High income</td>
 <td align="right">9</td>
-<td align="right">42.86</td>
+<td align="right">47.37</td>
 </tr>
 <tr class="odd">
 <td align="left">Oceania</td>
 <td align="left">Lower middle income</td>
 <td align="right">5</td>
-<td align="right">23.81</td>
+<td align="right">26.32</td>
 </tr>
 <tr class="even">
 <td align="left">Oceania</td>
 <td align="left">Upper middle income</td>
 <td align="right">5</td>
-<td align="right">23.81</td>
+<td align="right">26.32</td>
 </tr>
 <tr class="odd">
 <td align="left">South America</td>
 <td align="left">High income</td>
 <td align="right">3</td>
-<td align="right">25.00</td>
+<td align="right">27.27</td>
 </tr>
 <tr class="even">
 <td align="left">South America</td>
 <td align="left">Lower middle income</td>
 <td align="right">1</td>
-<td align="right">8.33</td>
+<td align="right">9.09</td>
 </tr>
 <tr class="odd">
 <td align="left">South America</td>
 <td align="left">Upper middle income</td>
 <td align="right">7</td>
-<td align="right">58.33</td>
+<td align="right">63.64</td>
 </tr>
 </tbody>
 </table>
@@ -2883,38 +2882,1612 @@ may be due to its tourism industry and small population.</p>
 <div id="f.-further-summary-statistics-and-insights" class="section level2">
 <h2>f. Further Summary Statistics and Insights</h2>
 <ul>
-<li><p>Create a table of average (mean and median) values for
-expenditure, youth unemployment rate and net migration rate separated
-into income status. Make sure that in the output, the ordering of the
-income classes is proper (i.e., L, LM, UM, H or the other way around).
-Briefly comment the results and any differences between the mean and
-median.</p></li>
-<li><p>Look at the standard deviation and the interquartile range of the
+<li>Create a table of average (mean and median) values for expenditure,
+youth unemployment rate and net migration rate separated into income
+status. Make sure that in the output, the ordering of the income classes
+is proper (i.e., L, LM, UM, H or the other way around). Briefly comment
+the results and any differences between the mean and median.</li>
+</ul>
+<pre class="r"><code>avg_table &lt;- df_vars %&gt;%
+  filter(!is.na(income_level)) %&gt;%
+  group_by(income_level) %&gt;%
+  summarise(mean_education_expenditure = mean(education_expenditure, na.rm = TRUE),
+            median_education_expenditure = median(education_expenditure, na.rm = TRUE),
+            mean_youth_unemployment_rate = mean(youth_unemployment, na.rm = TRUE),
+            median_youth_unemployment_rate = median(youth_unemployment, na.rm = TRUE),
+            mean_net_migration = mean(net_migration, na.rm = TRUE),
+            median_net_migration = median(net_migration, na.rm = TRUE)
+            )%&gt;%
+  arrange(match(income_level, c(&quot;Low income&quot;, &quot;Lower middle income&quot;, &quot;Upper middle income&quot;, &quot;High income&quot;)))
+
+kable(avg_table)</code></pre>
+<table>
+<colgroup>
+<col width="11%" />
+<col width="15%" />
+<col width="16%" />
+<col width="16%" />
+<col width="17%" />
+<col width="10%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">income_level</th>
+<th align="right">mean_education_expenditure</th>
+<th align="right">median_education_expenditure</th>
+<th align="right">mean_youth_unemployment_rate</th>
+<th align="right">median_youth_unemployment_rate</th>
+<th align="right">mean_net_migration</th>
+<th align="right">median_net_migration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="right">3.526316</td>
+<td align="right">3.1</td>
+<td align="right">14.85556</td>
+<td align="right">11.25</td>
+<td align="right">-0.552000</td>
+<td align="right">-0.70</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="right">4.469565</td>
+<td align="right">4.1</td>
+<td align="right">16.99773</td>
+<td align="right">14.00</td>
+<td align="right">-3.872549</td>
+<td align="right">-1.30</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="right">4.512821</td>
+<td align="right">4.1</td>
+<td align="right">22.13043</td>
+<td align="right">19.35</td>
+<td align="right">-2.345283</td>
+<td align="right">-0.80</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="right">4.600000</td>
+<td align="right">4.7</td>
+<td align="right">16.52714</td>
+<td align="right">13.20</td>
+<td align="right">1.451163</td>
+<td align="right">1.65</td>
+</tr>
+</tbody>
+</table>
+<p>We can see the following trends : the higher the income, the higher
+the education expenditure. Countries with lower income have negative
+migration rates when the high income countries have positive migration
+rate even though it’s not a linear relation as the firt result. This
+result isn’t surprising. The higher the income, the higher the youth
+unemployment rate except for the hisghest income which is have less
+unemployment than Upper middle income What we can say is that often, the
+median is far from the mean. So the distributions aren’t symmetric :
+there are some extreme values influencing a lot the mean</p>
+<ul>
+<li>Look at the standard deviation and the interquartile range of the
 variables per income status instead of the location statistics above. Do
-you gain additional insights? Briefly comment the results.</p></li>
-<li><p>Extend the analysis of the statistics median and IQR to
-<strong>each income status and continent combination</strong>. Play
-around with displaying the resulting table. Use
-<code>pivot_longer()</code> and/or <code>pivot_wider()</code> to
-generate different outputs. Discuss the results as well as the
-readability of the different tables.</p></li>
-<li><p>Identify countries performing well in terms of both <strong>youth
+you gain additional insights? Briefly comment the results.</li>
+</ul>
+<pre class="r"><code>dis_table &lt;- df_vars %&gt;%
+  filter(!is.na(income_level)) %&gt;%
+  group_by(income_level) %&gt;%
+  summarise(sd_education_expenditure = sd(education_expenditure, na.rm = TRUE),
+            iqr_education_expenditure = IQR(education_expenditure, na.rm = TRUE),
+            sd_youth_unemployment_rate = sd(youth_unemployment, na.rm = TRUE),
+            iqr_youth_unemployment_rate = IQR(youth_unemployment, na.rm = TRUE),
+            sd_net_migration = sd(net_migration, na.rm = TRUE),
+            iqr_net_migration = IQR(net_migration, na.rm = TRUE)
+  )%&gt;%
+  arrange(match(income_level, c(&quot;Low income&quot;, &quot;Lower middle income&quot;, &quot;Upper middle income&quot;, &quot;High income&quot;)))
+
+kable(dis_table)</code></pre>
+<table style="width:100%;">
+<colgroup>
+<col width="12%" />
+<col width="15%" />
+<col width="16%" />
+<col width="16%" />
+<col width="17%" />
+<col width="10%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">income_level</th>
+<th align="right">sd_education_expenditure</th>
+<th align="right">iqr_education_expenditure</th>
+<th align="right">sd_youth_unemployment_rate</th>
+<th align="right">iqr_youth_unemployment_rate</th>
+<th align="right">sd_net_migration</th>
+<th align="right">iqr_net_migration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="right">1.734885</td>
+<td align="right">2.65</td>
+<td align="right">12.77637</td>
+<td align="right">15.075</td>
+<td align="right">6.279737</td>
+<td align="right">2.90</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="right">2.198168</td>
+<td align="right">2.40</td>
+<td align="right">12.72217</td>
+<td align="right">15.375</td>
+<td align="right">12.663761</td>
+<td align="right">2.60</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="right">1.780624</td>
+<td align="right">1.65</td>
+<td align="right">12.73125</td>
+<td align="right">16.450</td>
+<td align="right">3.901753</td>
+<td align="right">4.30</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="right">1.488125</td>
+<td align="right">1.80</td>
+<td align="right">10.27987</td>
+<td align="right">13.975</td>
+<td align="right">6.239697</td>
+<td align="right">5.05</td>
+</tr>
+</tbody>
+</table>
+<p>For every variable, the sd and the IQR is relatively or very high. It
+might mean that even if the income level should determine the education
+expenditure or migration rate, it doesn’t entirely and maybe other
+variables can be found to explain them. For the migration rate, the fact
+that sd is very high for the low income countries compared to iqr, means
+that there are very extreme values in their distribution</p>
+<ul>
+<li>Extend the analysis of the statistics median and IQR to <strong>each
+income status and continent combination</strong>. Play around with
+displaying the resulting table. Use <code>pivot_longer()</code> and/or
+<code>pivot_wider()</code> to generate different outputs. Discuss the
+results as well as the readability of the different tables.</li>
+</ul>
+<pre class="r"><code>comb_table &lt;- df_vars %&gt;%
+  filter(!is.na(income_level)) %&gt;%
+  group_by(income_level, continent) %&gt;%
+  summarise(median_education_expenditure = median(education_expenditure, na.rm = TRUE),
+            iqr_education_expenditure = IQR(education_expenditure, na.rm = TRUE),
+            median_youth_unemployment_rate = median(youth_unemployment, na.rm = TRUE),
+            iqr_youth_unemployment_rate = IQR(youth_unemployment, na.rm = TRUE),
+            median_net_migration = median(net_migration, na.rm = TRUE),
+            iqr_net_migration = IQR(net_migration, na.rm = TRUE)
+  )%&gt;%
+  arrange(match(income_level, c(&quot;Low income&quot;, &quot;Lower middle income&quot;, &quot;Upper middle income&quot;, &quot;High income&quot;)))</code></pre>
+<pre><code>## `summarise()` has regrouped the output.
+## ℹ Summaries were computed grouped by income_level and continent.
+## ℹ Output is grouped by income_level.
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(income_level, continent))` for per-operation grouping (`?dplyr::dplyr_by`) instead.</code></pre>
+<pre class="r"><code>kable(comb_table)</code></pre>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="7%" />
+<col width="15%" />
+<col width="13%" />
+<col width="16%" />
+<col width="14%" />
+<col width="11%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">income_level</th>
+<th align="left">continent</th>
+<th align="right">median_education_expenditure</th>
+<th align="right">iqr_education_expenditure</th>
+<th align="right">median_youth_unemployment_rate</th>
+<th align="right">iqr_youth_unemployment_rate</th>
+<th align="right">median_net_migration</th>
+<th align="right">iqr_net_migration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">Africa</td>
+<td align="right">2.95</td>
+<td align="right">2.825</td>
+<td align="right">8.70</td>
+<td align="right">12.450</td>
+<td align="right">-0.90</td>
+<td align="right">3.200</td>
+</tr>
+<tr class="even">
+<td align="left">Low income</td>
+<td align="left">Asia</td>
+<td align="right">4.10</td>
+<td align="right">0.000</td>
+<td align="right">24.50</td>
+<td align="right">9.100</td>
+<td align="right">-0.05</td>
+<td align="right">6.900</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Africa</td>
+<td align="right">3.55</td>
+<td align="right">2.050</td>
+<td align="right">16.50</td>
+<td align="right">22.200</td>
+<td align="right">-0.40</td>
+<td align="right">1.650</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Asia</td>
+<td align="right">4.00</td>
+<td align="right">2.700</td>
+<td align="right">13.70</td>
+<td align="right">14.100</td>
+<td align="right">-1.80</td>
+<td align="right">3.100</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">North America</td>
+<td align="right">4.40</td>
+<td align="right">1.650</td>
+<td align="right">9.60</td>
+<td align="right">1.100</td>
+<td align="right">-1.90</td>
+<td align="right">0.500</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="right">7.20</td>
+<td align="right">6.700</td>
+<td align="right">10.35</td>
+<td align="right">14.525</td>
+<td align="right">-1.60</td>
+<td align="right">1.500</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">South America</td>
+<td align="right">7.30</td>
+<td align="right">0.000</td>
+<td align="right">6.90</td>
+<td align="right">0.000</td>
+<td align="right">-0.30</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Africa</td>
+<td align="right">4.95</td>
+<td align="right">1.325</td>
+<td align="right">36.00</td>
+<td align="right">12.250</td>
+<td align="right">-0.10</td>
+<td align="right">1.350</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Asia</td>
+<td align="right">3.80</td>
+<td align="right">1.100</td>
+<td align="right">16.65</td>
+<td align="right">13.425</td>
+<td align="right">-0.45</td>
+<td align="right">1.475</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Europe</td>
+<td align="right">4.80</td>
+<td align="right">1.800</td>
+<td align="right">29.55</td>
+<td align="right">16.300</td>
+<td align="right">-0.20</td>
+<td align="right">4.175</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">North America</td>
+<td align="right">4.85</td>
+<td align="right">2.300</td>
+<td align="right">11.55</td>
+<td align="right">10.825</td>
+<td align="right">-2.70</td>
+<td align="right">3.250</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Oceania</td>
+<td align="right">4.05</td>
+<td align="right">0.150</td>
+<td align="right">18.00</td>
+<td align="right">9.125</td>
+<td align="right">-6.50</td>
+<td align="right">1.900</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">South America</td>
+<td align="right">4.75</td>
+<td align="right">1.400</td>
+<td align="right">14.70</td>
+<td align="right">7.150</td>
+<td align="right">-0.10</td>
+<td align="right">0.300</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Africa</td>
+<td align="right">4.40</td>
+<td align="right">0.000</td>
+<td align="right">11.60</td>
+<td align="right">0.000</td>
+<td align="right">1.00</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Asia</td>
+<td align="right">3.80</td>
+<td align="right">2.300</td>
+<td align="right">8.90</td>
+<td align="right">9.275</td>
+<td align="right">2.30</td>
+<td align="right">5.800</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="right">4.70</td>
+<td align="right">1.450</td>
+<td align="right">12.45</td>
+<td align="right">7.525</td>
+<td align="right">2.10</td>
+<td align="right">4.400</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">North America</td>
+<td align="right">4.65</td>
+<td align="right">2.525</td>
+<td align="right">20.60</td>
+<td align="right">17.300</td>
+<td align="right">1.00</td>
+<td align="right">8.025</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Oceania</td>
+<td align="right">5.70</td>
+<td align="right">0.600</td>
+<td align="right">26.60</td>
+<td align="right">22.250</td>
+<td align="right">-0.70</td>
+<td align="right">15.100</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">South America</td>
+<td align="right">5.40</td>
+<td align="right">0.250</td>
+<td align="right">21.50</td>
+<td align="right">3.900</td>
+<td align="right">0.00</td>
+<td align="right">0.600</td>
+</tr>
+</tbody>
+</table>
+<p>Found it not very readable because as the income doesn’t seem to be
+an interesting variable to sort our countries, as I go down, results
+seem random and not ordered. So I tried to sort by continent</p>
+<pre class="r"><code>comb_table_cont &lt;- comb_table %&gt;%
+  arrange(match(continent, c(&quot;Africa&quot;, &quot;Asia&quot;, &quot;South America&quot;, &quot;Europe&quot;, &quot;Oceania&quot;, &quot;North America&quot;)))
+
+kable(comb_table_cont)</code></pre>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="7%" />
+<col width="15%" />
+<col width="13%" />
+<col width="16%" />
+<col width="14%" />
+<col width="11%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">income_level</th>
+<th align="left">continent</th>
+<th align="right">median_education_expenditure</th>
+<th align="right">iqr_education_expenditure</th>
+<th align="right">median_youth_unemployment_rate</th>
+<th align="right">iqr_youth_unemployment_rate</th>
+<th align="right">median_net_migration</th>
+<th align="right">iqr_net_migration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">Africa</td>
+<td align="right">2.95</td>
+<td align="right">2.825</td>
+<td align="right">8.70</td>
+<td align="right">12.450</td>
+<td align="right">-0.90</td>
+<td align="right">3.200</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Africa</td>
+<td align="right">3.55</td>
+<td align="right">2.050</td>
+<td align="right">16.50</td>
+<td align="right">22.200</td>
+<td align="right">-0.40</td>
+<td align="right">1.650</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Africa</td>
+<td align="right">4.95</td>
+<td align="right">1.325</td>
+<td align="right">36.00</td>
+<td align="right">12.250</td>
+<td align="right">-0.10</td>
+<td align="right">1.350</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Africa</td>
+<td align="right">4.40</td>
+<td align="right">0.000</td>
+<td align="right">11.60</td>
+<td align="right">0.000</td>
+<td align="right">1.00</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">Asia</td>
+<td align="right">4.10</td>
+<td align="right">0.000</td>
+<td align="right">24.50</td>
+<td align="right">9.100</td>
+<td align="right">-0.05</td>
+<td align="right">6.900</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Asia</td>
+<td align="right">4.00</td>
+<td align="right">2.700</td>
+<td align="right">13.70</td>
+<td align="right">14.100</td>
+<td align="right">-1.80</td>
+<td align="right">3.100</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Asia</td>
+<td align="right">3.80</td>
+<td align="right">1.100</td>
+<td align="right">16.65</td>
+<td align="right">13.425</td>
+<td align="right">-0.45</td>
+<td align="right">1.475</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Asia</td>
+<td align="right">3.80</td>
+<td align="right">2.300</td>
+<td align="right">8.90</td>
+<td align="right">9.275</td>
+<td align="right">2.30</td>
+<td align="right">5.800</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">South America</td>
+<td align="right">7.30</td>
+<td align="right">0.000</td>
+<td align="right">6.90</td>
+<td align="right">0.000</td>
+<td align="right">-0.30</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">South America</td>
+<td align="right">4.75</td>
+<td align="right">1.400</td>
+<td align="right">14.70</td>
+<td align="right">7.150</td>
+<td align="right">-0.10</td>
+<td align="right">0.300</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">South America</td>
+<td align="right">5.40</td>
+<td align="right">0.250</td>
+<td align="right">21.50</td>
+<td align="right">3.900</td>
+<td align="right">0.00</td>
+<td align="right">0.600</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Europe</td>
+<td align="right">4.80</td>
+<td align="right">1.800</td>
+<td align="right">29.55</td>
+<td align="right">16.300</td>
+<td align="right">-0.20</td>
+<td align="right">4.175</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="right">4.70</td>
+<td align="right">1.450</td>
+<td align="right">12.45</td>
+<td align="right">7.525</td>
+<td align="right">2.10</td>
+<td align="right">4.400</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="right">7.20</td>
+<td align="right">6.700</td>
+<td align="right">10.35</td>
+<td align="right">14.525</td>
+<td align="right">-1.60</td>
+<td align="right">1.500</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Oceania</td>
+<td align="right">4.05</td>
+<td align="right">0.150</td>
+<td align="right">18.00</td>
+<td align="right">9.125</td>
+<td align="right">-6.50</td>
+<td align="right">1.900</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Oceania</td>
+<td align="right">5.70</td>
+<td align="right">0.600</td>
+<td align="right">26.60</td>
+<td align="right">22.250</td>
+<td align="right">-0.70</td>
+<td align="right">15.100</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">North America</td>
+<td align="right">4.40</td>
+<td align="right">1.650</td>
+<td align="right">9.60</td>
+<td align="right">1.100</td>
+<td align="right">-1.90</td>
+<td align="right">0.500</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">North America</td>
+<td align="right">4.85</td>
+<td align="right">2.300</td>
+<td align="right">11.55</td>
+<td align="right">10.825</td>
+<td align="right">-2.70</td>
+<td align="right">3.250</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">North America</td>
+<td align="right">4.65</td>
+<td align="right">2.525</td>
+<td align="right">20.60</td>
+<td align="right">17.300</td>
+<td align="right">1.00</td>
+<td align="right">8.025</td>
+</tr>
+</tbody>
+</table>
+<p>We see that a correlation of unemployment rate exists on every
+continent separately : higher income =&gt; higher unemployment rate with
+two exceptions: In Africa, the high income category has lower
+unemployment. And in Europe and Asia, it’s the opposite, higher income,
+lower unemployment. We observe that if the correlation is valid on every
+continent, it’s not with the same numbers : 36% unemployment in Upper
+middle income Africa, 14% in South America (same category), 18% in
+Oceania, 11% in North America. We can also confirm the tendency of
+higher net migration rate for higher income even if the numbers are
+different across continents We see that our correlation of higher income
+higher education expenditure doesn’t seem to be true. it is mostly the
+opposite when taking continents separately: higher income =&gt; lower
+education expenditures</p>
+<pre class="r"><code>comb_wide_unemp &lt;- comb_table %&gt;%
+  select(income_level, continent, median_youth_unemployment_rate) %&gt;%
+  pivot_wider(names_from = continent, values_from = median_youth_unemployment_rate) %&gt;%
+  arrange(match(income_level, c(&quot;Low income&quot;, &quot;Lower middle income&quot;, &quot;Upper middle income&quot;, &quot;High income&quot;)))
+
+kable(comb_wide_unemp)</code></pre>
+<table>
+<colgroup>
+<col width="26%" />
+<col width="9%" />
+<col width="7%" />
+<col width="18%" />
+<col width="10%" />
+<col width="18%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">income_level</th>
+<th align="right">Africa</th>
+<th align="right">Asia</th>
+<th align="right">North America</th>
+<th align="right">Oceania</th>
+<th align="right">South America</th>
+<th align="right">Europe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="right">8.7</td>
+<td align="right">24.50</td>
+<td align="right">NA</td>
+<td align="right">NA</td>
+<td align="right">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="right">16.5</td>
+<td align="right">13.70</td>
+<td align="right">9.60</td>
+<td align="right">10.35</td>
+<td align="right">6.9</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="right">36.0</td>
+<td align="right">16.65</td>
+<td align="right">11.55</td>
+<td align="right">18.00</td>
+<td align="right">14.7</td>
+<td align="right">29.55</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="right">11.6</td>
+<td align="right">8.90</td>
+<td align="right">20.60</td>
+<td align="right">26.60</td>
+<td align="right">21.5</td>
+<td align="right">12.45</td>
+</tr>
+</tbody>
+</table>
+<p>This table doesn’t provide new insights but more readability. It can
+be made for every variable</p>
+<pre class="r"><code>comb_table_tidy &lt;- comb_table %&gt;%
+  pivot_longer(
+    cols = -c(income_level, continent), 
+    names_to = &quot;full_name&quot;,
+    values_to = &quot;value&quot;
+  ) %&gt;%
+  separate(full_name, into = c(&quot;statistic&quot;, &quot;indicator&quot;), sep = &quot;_&quot;, extra = &quot;merge&quot;) %&gt;%
+  arrange(indicator, statistic, match(continent, c(&quot;Africa&quot;, &quot;Asia&quot;, &quot;South America&quot;, &quot;Oceania&quot;, &quot;Europe&quot;, &quot;North America&quot;)))
+
+kable(comb_table_tidy)</code></pre>
+<table>
+<colgroup>
+<col width="26%" />
+<col width="18%" />
+<col width="13%" />
+<col width="32%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">income_level</th>
+<th align="left">continent</th>
+<th align="left">statistic</th>
+<th align="left">indicator</th>
+<th align="right">value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">2.825</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">2.050</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">1.325</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">2.700</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">1.100</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">2.300</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">South America</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">South America</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">1.400</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">South America</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">0.250</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">6.700</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Oceania</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">0.150</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Oceania</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">0.600</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Europe</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">1.800</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">1.450</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">North America</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">1.650</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">North America</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">2.300</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">North America</td>
+<td align="left">iqr</td>
+<td align="left">education_expenditure</td>
+<td align="right">2.525</td>
+</tr>
+<tr class="even">
+<td align="left">Low income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">2.950</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">3.550</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.950</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.400</td>
+</tr>
+<tr class="even">
+<td align="left">Low income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.100</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.000</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">3.800</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">3.800</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">South America</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">7.300</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">South America</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.750</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">South America</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">5.400</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">7.200</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Oceania</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.050</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Oceania</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">5.700</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Europe</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.800</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.700</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">North America</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.400</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">North America</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.850</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">North America</td>
+<td align="left">median</td>
+<td align="left">education_expenditure</td>
+<td align="right">4.650</td>
+</tr>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">3.200</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">1.650</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">1.350</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">6.900</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">3.100</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">1.475</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">5.800</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">South America</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">South America</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">0.300</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">South America</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">0.600</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">1.500</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Oceania</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">1.900</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Oceania</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">15.100</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Europe</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">4.175</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">4.400</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">North America</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">0.500</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">North America</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">3.250</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">North America</td>
+<td align="left">iqr</td>
+<td align="left">net_migration</td>
+<td align="right">8.025</td>
+</tr>
+<tr class="even">
+<td align="left">Low income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-0.900</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-0.400</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-0.100</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">1.000</td>
+</tr>
+<tr class="even">
+<td align="left">Low income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-0.050</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-1.800</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-0.450</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">2.300</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">South America</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-0.300</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">South America</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-0.100</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">South America</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-1.600</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Oceania</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-6.500</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Oceania</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-0.700</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Europe</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-0.200</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">2.100</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">North America</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-1.900</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">North America</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">-2.700</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">North America</td>
+<td align="left">median</td>
+<td align="left">net_migration</td>
+<td align="right">1.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">12.450</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">22.200</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">12.250</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Africa</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">9.100</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">14.100</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">13.425</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Asia</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">9.275</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">South America</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">South America</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">7.150</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">South America</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">3.900</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">14.525</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Oceania</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">9.125</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Oceania</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">22.250</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">Europe</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">16.300</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">7.525</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">North America</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">1.100</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">North America</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">10.825</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">North America</td>
+<td align="left">iqr</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">17.300</td>
+</tr>
+<tr class="even">
+<td align="left">Low income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">8.700</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">16.500</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">36.000</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Africa</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">11.600</td>
+</tr>
+<tr class="even">
+<td align="left">Low income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">24.500</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">13.700</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">16.650</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Asia</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">8.900</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">South America</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">6.900</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">South America</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">14.700</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">South America</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">21.500</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower middle income</td>
+<td align="left">Oceania</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">10.350</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Oceania</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">18.000</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Oceania</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">26.600</td>
+</tr>
+<tr class="even">
+<td align="left">Upper middle income</td>
+<td align="left">Europe</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">29.550</td>
+</tr>
+<tr class="odd">
+<td align="left">High income</td>
+<td align="left">Europe</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">12.450</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">North America</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">9.600</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">North America</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">11.550</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">North America</td>
+<td align="left">median</td>
+<td align="left">youth_unemployment_rate</td>
+<td align="right">20.600</td>
+</tr>
+</tbody>
+</table>
+<p>Made my precedent code more tidy and so readable</p>
+<ul>
+<li>Identify countries performing well in terms of both <strong>youth
 unemployment</strong> and <strong>net migration rate</strong> (top 25%
 in net migration and bottom 25% in youth unemployment within their
-continent).</p></li>
+continent). ```{r performant countries] performant_countries &lt;-
+df_vars %&gt;% group_by(continent)%&gt;% filter( net_migration &gt;=
+quantile(net_migration, 0.75, na.rm = TRUE), youth_unemployment &lt;=
+quantile(youth_unemployment, 0.25, na.rm = TRUE) ) %&gt;%
+ungroup()%&gt;% select(country, continent, net_migration,
+youth_unemployment)</li>
 </ul>
+<p>kable(performant_countries)</p>
+<pre><code>
+## g. Conditional Probabilities
+
+Estimate the following based on the observed frequencies in the data:
+
+- What is the (posterior or conditional) probability that a European country belongs to the high income group? What is the prior probability that a country belongs to the high income group?
+
+``` r
+df_vars %&gt;%
+  filter(!is.na(income_level)) %&gt;%
+  group_by(continent, income_level) %&gt;%
+  summarise(n = n()) %&gt;%
+  mutate(cond_prob = n / sum(n)) </code></pre>
+<pre><code>## `summarise()` has regrouped the output.
+## ℹ Summaries were computed grouped by continent and income_level.
+## ℹ Output is grouped by continent.
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(continent, income_level))` for per-operation grouping (`?dplyr::dplyr_by`) instead.</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["continent"],"name":[1],"type":["chr"],"align":["left"]},{"label":["income_level"],"name":[2],"type":["chr"],"align":["left"]},{"label":["n"],"name":[3],"type":["int"],"align":["right"]},{"label":["cond_prob"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"Africa","2":"High income","3":"1","4":"0.01886792"},{"1":"Africa","2":"Low income","3":"21","4":"0.39622642"},{"1":"Africa","2":"Lower middle income","3":"23","4":"0.43396226"},{"1":"Africa","2":"Upper middle income","3":"8","4":"0.15094340"},{"1":"Asia","2":"High income","3":"15","4":"0.28846154"},{"1":"Asia","2":"Low income","3":"4","4":"0.07692308"},{"1":"Asia","2":"Lower middle income","3":"19","4":"0.36538462"},{"1":"Asia","2":"Upper middle income","3":"14","4":"0.26923077"},{"1":"Europe","2":"High income","3":"38","4":"0.82608696"},{"1":"Europe","2":"Upper middle income","3":"8","4":"0.17391304"},{"1":"North America","2":"High income","3":"20","4":"0.58823529"},{"1":"North America","2":"Lower middle income","3":"3","4":"0.08823529"},{"1":"North America","2":"Upper middle income","3":"11","4":"0.32352941"},{"1":"Oceania","2":"High income","3":"9","4":"0.47368421"},{"1":"Oceania","2":"Lower middle income","3":"5","4":"0.26315789"},{"1":"Oceania","2":"Upper middle income","3":"5","4":"0.26315789"},{"1":"South America","2":"High income","3":"3","4":"0.27272727"},{"1":"South America","2":"Lower middle income","3":"1","4":"0.09090909"},{"1":"South America","2":"Upper middle income","3":"7","4":"0.63636364"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
 </div>
-<div id="g.-conditional-probabilities" class="section level2">
-<h2>g. Conditional Probabilities</h2>
-<p>Estimate the following based on the observed frequencies in the
-data:</p>
+<pre class="r"><code>df_vars %&gt;%
+  filter(!is.na(income_level)) %&gt;%
+  group_by(income_level) %&gt;%
+  summarise(n = n()) %&gt;%
+  mutate(prior_prob = n / sum(n))</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["income_level"],"name":[1],"type":["chr"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]},{"label":["prior_prob"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"High income","2":"86","3":"0.4000000"},{"1":"Low income","2":"25","3":"0.1162791"},{"1":"Lower middle income","2":"51","3":"0.2372093"},{"1":"Upper middle income","2":"53","3":"0.2465116"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<p>82% vs 40%. there’s twice more chance to be a high income country if
+it is European</p>
 <ul>
-<li><p>What is the (posterior or conditional) probability that a
-European country belongs to the high income group? What is the prior
-probability that a country belongs to the high income group?</p></li>
-<li><p>Given a country has high youth unemployment (above %25), what is
-the probability that it also has negative net migration?</p></li>
+<li>Given a country has high youth unemployment (above %25), what is the
+probability that it also has negative net migration?</li>
 </ul>
+<pre class="r"><code>df_vars %&gt;%
+  filter(youth_unemployment &gt; 25) %&gt;%
+  summarise(
+    probability = mean(net_migration &lt; 0, na.rm = TRUE)
+  )</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["probability"],"name":[1],"type":["dbl"],"align":["right"]}],"data":[{"1":"0.6122449"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
 </div>
 <div id="h.-simpsons-paradox-analysis" class="section level2">
 <h2>h. Simpson’s Paradox Analysis</h2>
@@ -2923,6 +4496,20 @@ the high and low income groups reverses when analyzed at the continent
 level. E.g., does the youth unemployment rate appear lower in low-income
 countries overall, but higher when controlling for continent? Explain
 the results and possible reasons behind this paradox.</p>
+<p>Global Observation: Counter-intuitively, the High income group shows
+a higher median unemployment rate than the Low income group. Continental
+observation: When looking it by continent, this trend reverse in Europe
+and Asia, where higher wealth is correlated with lower youth
+unemployment. Possible Reasons for the Paradox: -Low-income countries
+often have large informal economies (no unemployment as they work in
+black market) and where youth work out of necessity, leading to low
+official unemployment figures. High-income nations use stricter labor
+laws and more accurate reporting systems. -Continent and income is a
+more powerful predictor of social outcomes than income alone. Global
+data hides regional realities.</p>
+<p>Conclusion: The global trend is misleading. Controlling for geography
+reveals that in consistent economic environments (like Europe), higher
+income levels do successfully lower youth unemployment.</p>
 </div>
 <div id="i.-data-export" class="section level2">
 <h2>i. Data Export</h2>
@@ -2930,6 +4517,11 @@ the results and possible reasons behind this paradox.</p>
 with:<code>;</code> as a separator; <code>.</code> representing missing
 values; no row names included. Upload the <code>.csv</code> to TUWEL,
 together with the submission.</p>
+<pre class="r"><code>write.table(df_vars, 
+            file = &quot;df_vars.csv&quot;, 
+            sep = &quot;;&quot;,
+            na = &quot;.&quot;,
+            row.names = FALSE)</code></pre>
 </div>
 </div>
 

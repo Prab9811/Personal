@@ -46,7 +46,7 @@ ai_usage_table <- data.frame(
   D = c("little", "little", "medium", "little", "none"),
   E = c("little", "little", "little", "little", "none"),
   F = c("medium", "none", "none", "none", "none"),
-  G = c("medium", "noneL", "none", "none", "none"),
+  G = c("medium", "none", "none", "none", "none"),
   H = c("none", "none", "none", "none", "none"),
   I = c("none", "none", "little", "none", "none"),
   check.names = FALSE
