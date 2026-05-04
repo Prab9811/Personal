@@ -396,31 +396,173 @@ As seen in the table above, Bolivia is the only Lower middle income country in S
 ## f. Further Summary Statistics and Insights
 
 - Create a table of average (mean and median) values for expenditure, youth unemployment rate and net migration rate separated into income status. Make sure that in the output, the ordering of the income classes is proper (i.e., L, LM, UM, H or the other way around). Briefly comment the results and any differences between the mean and median. 
+```{r average table}
+avg_table <- df_vars %>%
+  filter(!is.na(income_level)) %>%
+  group_by(income_level) %>%
+  summarise(mean_education_expenditure = mean(education_expenditure, na.rm = TRUE),
+            median_education_expenditure = median(education_expenditure, na.rm = TRUE),
+            mean_youth_unemployment_rate = mean(youth_unemployment, na.rm = TRUE),
+            median_youth_unemployment_rate = median(youth_unemployment, na.rm = TRUE),
+            mean_net_migration = mean(net_migration, na.rm = TRUE),
+            median_net_migration = median(net_migration, na.rm = TRUE)
+            )%>%
+  arrange(match(income_level, c("Low income", "Lower middle income", "Upper middle income", "High income")))
+
+kable(avg_table)
+```
+We can see the following trends : the higher the income, the higher the education expenditure.
+Countries with lower income have negative migration rates when the high income countries have positive migration rate even though it's not a linear relation as the firt result. This result isn't surprising.
+The higher the income, the higher the youth unemployment rate except for the hisghest income which is have less unemployment than Upper middle income
+What we can say is that often, the median is far from the mean. So the distributions aren't symmetric : there are some extreme values influencing a lot the mean
+
 
 - Look at the standard deviation and the interquartile range of the variables per income status instead of the location statistics above. Do you gain additional insights? Briefly comment the results. 
+```{r distribution table}
+dis_table <- df_vars %>%
+  filter(!is.na(income_level)) %>%
+  group_by(income_level) %>%
+  summarise(sd_education_expenditure = sd(education_expenditure, na.rm = TRUE),
+            iqr_education_expenditure = IQR(education_expenditure, na.rm = TRUE),
+            sd_youth_unemployment_rate = sd(youth_unemployment, na.rm = TRUE),
+            iqr_youth_unemployment_rate = IQR(youth_unemployment, na.rm = TRUE),
+            sd_net_migration = sd(net_migration, na.rm = TRUE),
+            iqr_net_migration = IQR(net_migration, na.rm = TRUE)
+  )%>%
+  arrange(match(income_level, c("Low income", "Lower middle income", "Upper middle income", "High income")))
+
+kable(dis_table)
+```
+For every variable, the sd and the IQR is relatively or very high.
+It might mean that even if the income level should determine the education expenditure or migration rate, it doesn't entirely and maybe other variables can be found to explain them.
+For the migration rate, the fact that sd is very high for the low income countries compared to iqr, means that there are very extreme values in their distribution
+
 
 
 - Extend the analysis of the statistics median and IQR  to **each income status and continent combination**. Play around with displaying the resulting table. Use `pivot_longer()` and/or 
 `pivot_wider()` to generate different outputs. 
 Discuss the results as well as the readability of the different tables.
- 
+
+```{r comb table}
+comb_table <- df_vars %>%
+  filter(!is.na(income_level)) %>%
+  group_by(income_level, continent) %>%
+  summarise(median_education_expenditure = median(education_expenditure, na.rm = TRUE),
+            iqr_education_expenditure = IQR(education_expenditure, na.rm = TRUE),
+            median_youth_unemployment_rate = median(youth_unemployment, na.rm = TRUE),
+            iqr_youth_unemployment_rate = IQR(youth_unemployment, na.rm = TRUE),
+            median_net_migration = median(net_migration, na.rm = TRUE),
+            iqr_net_migration = IQR(net_migration, na.rm = TRUE)
+  )%>%
+  arrange(match(income_level, c("Low income", "Lower middle income", "Upper middle income", "High income")))
+
+kable(comb_table)
+```
+Found it not very readable because as the income doesn't seem to be an interesting variable to sort our countries, as I go down, results seem random and not ordered. So I tried to sort by continent
+
+```{r comb_table_cont}
+comb_table_cont <- comb_table %>%
+  arrange(match(continent, c("Africa", "Asia", "South America", "Europe", "Oceania", "North America")))
+
+kable(comb_table_cont)
+```
+We see that a correlation of unemployment rate exists on every continent separately : higher income => higher unemployment rate with two exceptions:
+In Africa, the high income category has lower unemployment. And in Europe and Asia, it's the opposite, higher income, lower unemployment.
+We observe that if the correlation is valid on every continent, it's not with the same numbers : 36% unemployment in Upper middle income Africa, 14% in South America (same category), 18% in Oceania, 11% in North America.
+We can also confirm the tendency of higher net migration rate for higher income even if the numbers are different across continents
+We see that our correlation of higher income higher education expenditure doesn't seem to be true. it is mostly the opposite when taking continents separately: higher income => lower education expenditures
+
+``` {r comb wide_unemp}
+comb_wide_unemp <- comb_table %>%
+  select(income_level, continent, median_youth_unemployment_rate) %>%
+  pivot_wider(names_from = continent, values_from = median_youth_unemployment_rate) %>%
+  arrange(match(income_level, c("Low income", "Lower middle income", "Upper middle income", "High income")))
+
+kable(comb_wide_unemp)
+```
+This table doesn't provide new insights but more readability. It can be made for every variable
+
+```{r comb_table_tidy}
+comb_table_tidy <- comb_table %>%
+  pivot_longer(
+    cols = -c(income_level, continent), 
+    names_to = "full_name",
+    values_to = "value"
+  ) %>%
+  separate(full_name, into = c("statistic", "indicator"), sep = "_", extra = "merge") %>%
+  arrange(indicator, statistic, match(continent, c("Africa", "Asia", "South America", "Oceania", "Europe", "North America")))
+
+kable(comb_table_tidy)
+```
+Made my precedent code more tidy and so readable
+
+
 - Identify countries performing well in terms of both **youth unemployment** and **net migration rate** (top 25% in net migration and bottom 25% in youth unemployment within their continent).
+```{r performant countries]
+performant_countries <- df_vars %>%
+  group_by(continent)%>%
+  filter(
+    net_migration >= quantile(net_migration, 0.75, na.rm = TRUE),
+    youth_unemployment <= quantile(youth_unemployment, 0.25, na.rm = TRUE)
+  ) %>%
+  ungroup()%>%
+  select(country, continent, net_migration, youth_unemployment)
+
+kable(performant_countries)
+```
 
 ## g. Conditional Probabilities
 
 Estimate the following based on the observed frequencies in the data:
 
 - What is the (posterior or conditional) probability that a European country belongs to the high income group? What is the prior probability that a country belongs to the high income group?
+```{r probability high income}
+df_vars %>%
+  filter(!is.na(income_level)) %>%
+  group_by(continent, income_level) %>%
+  summarise(n = n()) %>%
+  mutate(cond_prob = n / sum(n)) 
+
+df_vars %>%
+  filter(!is.na(income_level)) %>%
+  group_by(income_level) %>%
+  summarise(n = n()) %>%
+  mutate(prior_prob = n / sum(n))
+```
+82% vs 40%. there's twice more chance to be a high income country if it is European
+
 
 - Given a country has high youth unemployment (above %25), what is the probability that it also has negative net migration?
+
+```{r unemplyment migration}
+df_vars %>%
+  filter(youth_unemployment > 25) %>%
+  summarise(
+    probability = mean(net_migration < 0, na.rm = TRUE)
+  )
+```
 
 
 ## h. Simpson’s Paradox Analysis
 
 Investigate whether an overall trend in youth unemployment rate in the high and low income groups reverses when analyzed at the continent level. E.g., does the youth unemployment rate appear lower in low-income countries overall, but higher when controlling for continent? Explain the results and possible reasons behind this paradox.
 
+Global Observation: Counter-intuitively, the High income group shows a higher median unemployment rate than the Low income group.
+Continental observation: When looking it by continent, this trend reverse in Europe and Asia, where higher wealth is correlated with lower youth unemployment.
+Possible Reasons for the Paradox:
+-Low-income countries often have large informal economies (no unemployment as they work in black market) and where youth work out of necessity, leading to low official unemployment figures. High-income nations use stricter labor laws and more accurate reporting systems.
+-Continent and income is a more powerful predictor of social outcomes than income alone. Global data hides regional realities.
+
+Conclusion: The global trend is misleading. Controlling for geography reveals that in consistent economic environments (like Europe), higher income levels do successfully lower youth unemployment.
+
 
 ## i. Data Export
 
 Export the final tidy dataset from e. as a **CSV** with:`;` as a separator; `.` representing missing values; no row names included.  Upload the `.csv` to TUWEL, together with the submission.
-
+```{r export}
+write.table(df_vars, 
+            file = "df_vars.csv", 
+            sep = ";",
+            na = ".",
+            row.names = FALSE)
+```
