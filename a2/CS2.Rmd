@@ -45,10 +45,10 @@ ai_usage_table <- data.frame(
   C = c("medium", "medium", "little", "none", "none"),
   D = c("little", "little", "medium", "little", "none"),
   E = c("little", "little", "little", "little", "none"),
-  F = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
-  G = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
-  H = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
-  I = c("TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL", "TODO FILL"),
+  F = c("medium", "none", "none", "none", "none"),
+  G = c("medium", "noneL", "none", "none", "none"),
+  H = c("none", "none", "none", "none", "none"),
+  I = c("none", "none", "little", "none", "none"),
   check.names = FALSE
 )
 
