@@ -1,12 +1,53 @@
 ---
 title: "Case Study 3"
-author: "First Name, Last Name"
+subtitle: "AKSTA Statistical Computing"
+author:
+  - "Singh, Prabhat"
+  - "Campbell, Lucas"
+  - "Balan, Victor"
 date: "2026-05-06"
-output: pdf_document
+output:
+  html_document:
+    df_print: paged
 ---
 
 *The  .Rmd* **and** *.html (or .pdf) should be uploaded in TUWEL by the deadline. Refrain from using explanatory comments in the R code chunks but write them as text instead. Points will be deducted if the submitted file is not in a decent form.*
 
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+```{r load-libraries}
+library(readr)
+library(ggplot2)
+library(knitr)
+```
+
+**AI DISCLAIMER**: Below is a table noting our use of generative AI systems in this report.
+```{r ai-table, echo=FALSE}
+
+ai_usage_table <- data.frame(
+  "AI usage" = c("Correcting faulty code", "Improving existing code", 
+                 "Generating new code", "Layout and formatting", "Text correction"),
+  A = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  B = c("TODO", "TODO", "TODO", "TODO ", "TODO"),
+  C = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  D = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  E = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  F = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  G = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  H = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  I = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  J = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  K = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  L = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  M = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  N = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  O = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  check.names = FALSE
+)
+
+kable(ai_usage_table, caption = "Table disclosing AI usage")
+```
 
 # Data
 
@@ -23,6 +64,14 @@ As a reminder, the data set includes world data from 2020, focusing on:
 for most world entities in 2020. The data was downloaded from https://www.cia.gov/the-world-factbook/about/archives/.
 Additional information on continent, subcontinent/region and income status was appended 
 to the dataset in Case Study 2.
+
+```{r load-data}
+data_raw <- read_csv("file_out2.csv", show_col_types = FALSE)
+data <- filter(data_raw, !is.na(status))
+colnames(data)
+head(data)
+```
+
 
 # Tasks:
 
@@ -44,6 +93,10 @@ income status such that in the plots the legend is ordered from High (H) to Low 
   * Rename the x axis as "Education expenditure (% of GDP)"
 
   Comment briefly on the plot.
+
+```{r edu-exp-income-lvls}
+
+```
 
 ## b. Income status in different continents
 
