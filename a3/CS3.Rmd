@@ -20,6 +20,7 @@ knitr::opts_chunk$set(echo = TRUE)
 library(readr)
 library(ggplot2)
 library(knitr)
+library(dplyr)
 ```
 
 **AI DISCLAIMER**: Below is a table noting our use of generative AI systems in this report.
@@ -28,16 +29,16 @@ library(knitr)
 ai_usage_table <- data.frame(
   "AI usage" = c("Correcting faulty code", "Improving existing code", 
                  "Generating new code", "Layout and formatting", "Text correction"),
-  A = c("TODO", "TODO", "TODO", "TODO", "TODO"),
-  B = c("TODO", "TODO", "TODO", "TODO ", "TODO"),
-  C = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  A = c("little", "none", "little", "none", "none"),
+  B = c("little", "none", "little", "none", "none"),
+  C = c("little", "none", "little", "none", "none"),
   D = c("TODO", "TODO", "TODO", "TODO", "TODO"),
   E = c("TODO", "TODO", "TODO", "TODO", "TODO"),
   F = c("TODO", "TODO", "TODO", "TODO", "TODO"),
   G = c("TODO", "TODO", "TODO", "TODO", "TODO"),
   H = c("TODO", "TODO", "TODO", "TODO", "TODO"),
-  I = c("TODO", "TODO", "TODO", "TODO", "TODO"),
-  J = c("TODO", "TODO", "TODO", "TODO", "TODO"),
+  I = c("little", "none", "little", "none", "none"),
+  J = c("little", "none", "little", "none", "none"),
   K = c("TODO", "TODO", "TODO", "TODO", "TODO"),
   L = c("TODO", "TODO", "TODO", "TODO", "TODO"),
   M = c("TODO", "TODO", "TODO", "TODO", "TODO"),
@@ -66,7 +67,7 @@ Additional information on continent, subcontinent/region and income status was a
 to the dataset in Case Study 2.
 
 ```{r load-data}
-data_raw <- read_csv("file_out2.csv", show_col_types = FALSE)
+data_raw <- read_csv("file_out2.csv", show_col_types = FALSE, na = c("", "."))
 data <- filter(data_raw, !is.na(status))
 colnames(data)
 head(data)
@@ -94,9 +95,22 @@ income status such that in the plots the legend is ordered from High (H) to Low 
 
   Comment briefly on the plot.
 
-```{r edu-exp-income-lvls}
-
+```{r test}
+table(data$status)
 ```
+```{r edu-exp-income-lvls, warning=FALSE}
+
+data$status <- factor(data$status, levels = c("H", "UM", "LM", "L"))
+
+ggplot(data, aes(x = expenditure, fill = status)) +
+  geom_density(alpha = 0.5, color = "black") +
+  labs(x = "Education expenditure (% of GDP)", y = "Density") +
+  theme(legend.position = "top",
+        legend.justification = "center",
+        legend.title = element_blank())
+```
+
+While the density of education expenditure for different levels of income is mostly below 6% of GDP, Low income countries (L) have the highest density on the lower end of the spectrum. High income countries (H) show peak density around 5% of GDP.
 
 ## b. Income status in different continents
 
@@ -112,10 +126,48 @@ Comment the plot.
 * Briefly comment on the differences between the three plots generated to investigate the income 
 distribution among the different continents.
 
+```{r income-status-continents-absolute}
+ggplot(data, aes(x = continent, fill = status)) +
+  geom_bar(stat = "count") +
+  labs(title = "Absolute Frequencies of Income Status by Continent",
+       x = "Continent", y = "Count")
+```
+
+The stacked bar plot of absolute frequencies shows that Africa has the highest number of countries, followed by Asia. Europe looks like it has the largest proportion of high-income countries, but let's see for sure in the next plot of relative frequencies.
+
+```{r income-status-continents-relative}
+ggplot(data, aes(x = continent, fill = status)) +
+  geom_bar(position = "fill") +
+  labs(title = "Relative Frequencies of Income Status by Continent",
+       x = "Continent", y = "Proportion")
+```
+
+The relative frequency plot confirms that Europe has the highest proportion of High income status countries. Americas has the largest proportion of Upper-middle income countries. Africa has the largest proportion of Low income countries, while Asia has the most balanced distribution across the income statuses.
+
+```{r income-status-continents-mosaic}
+mosaicplot(table(data$continent, data$status),
+           main = "Income Status Distribution by Continent",
+           xlab = "Continent", ylab = "Income Status",
+           color = TRUE)
+```
+
+The mosaic plot also shows distribution of income status across continents, but uses area rather than just height. The width of each column in the mosaic plot represents the proportion of all countries belonging to that continent, whereas the height of the segments within each column represent the proportion of income statuses in that continent.
+
+The stacked bar plots of relative and absolute frequencies, on the other hand, keep column widths equal. The absolute frequency chart gives information about the number of countries in each continent, while the relative frequency chart focuses more on proportion within continent of the different statuses.
+
 ## c. Income status in different subcontinents
 
 For Oceania, investigate further how the income status distribution is in the different subcontinents.
 Use one of the plots in b. for this purpose. Comment on the results.
+
+```{r income-status-oceania}
+oceania_data <- filter(data, continent == "Oceania")
+ggplot(oceania_data, aes(x = subcontinent, fill = status)) +
+  geom_bar(position = "stack") +
+  labs(title = "Income Status Distribution in Oceania Subcontinents",
+       x = "Subcontinent", y = "Count")
+```
+In Oceania, the subcontinent of Australia and New Zealand consists entirely of high-income countries. Melanesia, Micronesia, and Polynesia have a mix of income statuses, however each with zero Low income (L) countries.
 
 ## d. Net migration in different continents
 
@@ -220,9 +272,32 @@ net migration rate.
 Comment on the plot. Do you see any relationship between the two variables? Do you see
 any difference among the income levels?
 
+```{r edu-exp-migration, warning=FALSE}
+ggplot(data, aes(x = expenditure, y = net_migr_rate, color = status)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(title = "Education Expenditure vs. Net Migration Rate",
+       x = "Education expenditure (% of GDP)",
+       y = "Net migration rate")
+```
+
+There does not appear to be a strong linear relationship between education expenditure and net migration rate across all income levels. For upper-middle-income countries, there is a slight positive trend, suggesting that higher education spending is weakly associated with higher net migration. For other income levels, the relationship is nearly flat or slightly negative, indicating little to no correlation.
+
 ## j. Relationship between youth unemployment and net migration rate
 
 Create a plot as in Task i. but for youth unemployment and net migration rate. Comment briefly.
+
+```{r youth-unemployment-migration, warning=FALSE}
+ggplot(data, aes(x = youth_unempl_rate, y = net_migr_rate, color = status)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(title = "Youth Unemployment vs. Net Migration Rate",
+       x = "Youth unemployment rate",
+       y = "Net migration rate")
+```
+
+For High- and Lower-middle-income countries, there appears to be a slight negative relationship between youth unemployment and net migration rate. For Upper-middle-income countries, the relationship is mostly flat. For Low income countries, the visually strongest relationship exists, with higher youth unemployment seemingly leading to higher net migration rates. This could suggest that in countries with low-enough income, high youth unemployment may be a significant push factor for migration. However, the relationship is not very strong and there is a strong outlier in the Low income group, which may be skewing the linear fit line.
+
 
 ## k. Merging population data
 
