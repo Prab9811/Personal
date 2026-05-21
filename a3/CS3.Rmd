@@ -176,11 +176,58 @@ net migration rate in the different continents.
 
 * Prettify the plot (change y-, x-axis labels, etc).
 
+```{r net-migration-continents, fig.width=10, fig.height=6}
+ggplot(data, aes(x = continent, y = net_migr_rate)) +
+  geom_boxplot(fill = "steelblue", alpha = 0.7, outlier.color = "red", 
+               outlier.size = 2.5, outlier.shape = 16) +
+  labs(
+    title = "Net Migration Rate Distribution Across Continents",
+    x = "Continent",
+    y = "Net Migration Rate (per 1,000 persons)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 11, face = "bold"),
+    axis.text.y = element_text(size = 10),
+    axis.title.x = element_text(size = 13, face = "bold", margin = margin(t = 15)),
+    axis.title.y = element_text(size = 13, face = "bold", margin = margin(r = 15)),
+    plot.title = element_text(size = 15, face = "bold", hjust = 0.5, 
+                              margin = margin(b = 20)),
+    panel.grid.major.y = element_line(color = "gray85", size = 0.5),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "gray98", color = NA)
+  )
+```
+
 * Identify which country in Asia constitutes the largest negative outlier and 
-which country in Asia constitutes the largest positive outlier. 
+which country in Asia constitutes the largest positive outlier.
+
+```{r asia-outliers}
+asia_data <- data %>%
+  filter(continent == "Asia") %>%
+  filter(!is.na(net_migr_rate)) %>%
+  arrange(net_migr_rate)
+
+largest_negative <- asia_data %>%
+  slice(1) %>%
+  select(country, net_migr_rate)
+
+largest_positive <- asia_data %>%
+  slice(n()) %>%
+  select(country, net_migr_rate)
+
+cat("Largest negative outlier in Asia:", largest_negative$country, 
+    "with net migration rate of", largest_negative$net_migr_rate, "per 1,000 persons\n")
+
+cat("Largest positive outlier in Asia:", largest_positive$country, 
+    "with net migration rate of", largest_positive$net_migr_rate, "per 1,000 persons\n")
+```
 
 * Comment on the plot.
 
+The parallel boxplots display the distribution of net migration rates across the six continents. The visualization reveals that continents exhibit varying migration patterns - some show predominantly positive net migration , while others display negative values. Outliers marked in red indicate countries with exceptional migration rates relative to their continental peers
 
 ## e. Net migration in different subcontinents
 
@@ -193,13 +240,47 @@ using again parallel boxplots.  Group the boxplots by continent (hint: use `face
 
 * Remember to prettify the plot (rotate axis labels if needed).
 
+```{r net-migration-subcontinents, fig.width=12, fig.height=8}
+ggplot(data, aes(x = subcontinent, y = net_migr_rate)) +
+  geom_boxplot(fill = "lightgreen", alpha = 0.7, outlier.color = "darkred", 
+               outlier.size = 2) +
+  facet_grid(. ~ continent, scales = "free_x", space = "free_x") +
+  labs(
+    title = "Net Migration Rate Distribution by Subcontinent",
+    x = "Subcontinent",
+    y = "Net Migration Rate (per 1,000 persons)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 9),
+    axis.text.y = element_text(size = 10),
+    axis.title.x = element_text(size = 13, face = "bold", margin = margin(t = 15)),
+    axis.title.y = element_text(size = 13, face = "bold", margin = margin(r = 15)),
+    plot.title = element_text(size = 15, face = "bold", hjust = 0.5, 
+                              margin = margin(b = 20)),
+    strip.text = element_text(face = "bold", size = 11),
+    strip.background = element_rect(fill = "gray90", color = "gray70"),
+    panel.grid.major.y = element_line(color = "gray85", size = 0.5),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.spacing = unit(1, "lines")
+  )
+```
+
 * Describe what you see.
+
+By breaking down the continental data into subcontinents, a more nuanced picture emerges. Within each continent, substantial variation exists among subcontinents.This detailed view demonstrates that continental averages mask important regional heterogeneity, as migration flows often occur within continents between subcontinents.
 
 ## f. Median net migration rate per subcontinent.
 
 The plot in task e. shows the distribution of the net migration rate for each 
 subcontinent. Here you will work on visualizing only one summary statistic, namely 
-the median. 
+the median.
+
+```{r install-forcats, include=FALSE}
+if (!require(forcats)) install.packages("forcats")
+library(forcats)
+```
 
 For each subcontinent, calculate the median net migration rate. Then create a plot which
 contains the sub-regions on the y-axis and the median net migration rate on 
@@ -219,8 +300,47 @@ the x-axis.
   net migration
   rate.
   
+```{r median-migration-subcontinent, fig.width=10, fig.height=8}
+
+# Calculate median net migration rate per subcontinent
+median_migration <- data %>%
+  group_by(subcontinent, continent) %>%
+  summarise(median_nmr = median(net_migr_rate, na.rm = TRUE), .groups = 'drop')
+
+# Create the plot with reordered subcontinents using fct_reorder
+# fct_reorder arranges subcontinents so lowest median is at bottom, highest at top
+ggplot(median_migration, 
+       aes(x = median_nmr, 
+           y = fct_reorder(subcontinent, median_nmr), 
+           color = continent)) +
+  geom_point(size = 4) +
+  scale_color_brewer(palette = "Set2") +
+  labs(
+    x = "Median Net Migration Rate (per 1,000 persons)",
+    y = "Subcontinent",
+    color = "Continent"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.y = element_text(size = 10),
+    axis.text.x = element_text(size = 10),
+    axis.title.x = element_text(size = 12, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 12, face = "bold", margin = margin(r = 10)),
+    legend.position = "right",
+    legend.title = element_text(face = "bold", size = 11),
+    panel.grid.major.x = element_line(color = "gray85"),
+    panel.grid.major.y = element_line(color = "gray90")
+  )
+```
+  
   * Comment on the plot. E.g., what are the regions with the most influx? 
   What are the regions with the most outflux?
+
+The regions with the most influx are **Australia and New Zealand** (8.1 per 1,000 persons).
+
+The regions with the most outflux are **Micronesia** (-11.0 per 1,000 persons)
+
+The plot clearly orders subcontinents from lowest (most emigration) at the bottom to highest (most immigration) at the top, revealing global migration patterns where people move from less developed regions toward areas with stronger economies and better opportunities.
   
 ## g. Median youth unemployment rate per subcontinent
 
@@ -344,10 +464,58 @@ In **parallel coordinate plots** each observation or data point is depicted as a
 traversing a series of parallel axes, corresponding to a specific variable or dimension.
 It is often used for identifying clusters in the data.
 
+```{r install-ggally, include=FALSE}
+if (!require(GGally)) install.packages("GGally")
+library(GGally)
+```
+
+```{r parallel-coordinate-plot, fig.width=10, fig.height=6}
+# Prepare data for parallel coordinate plot (remove missing values)
+# Ensure status is factored in the same order as task a
+pcp_data <- data %>%
+  select(expenditure, youth_unempl_rate, net_migr_rate, status) %>%
+  filter(!is.na(expenditure) & !is.na(youth_unempl_rate) & !is.na(net_migr_rate)) %>%
+  mutate(status = factor(status, levels = c("H", "UM", "LM", "L")))
+
+# Create parallel coordinate plot
+ggparcoord(
+  data = pcp_data,
+  columns = 1:3,
+  groupColumn = "status",
+  scale = "uniminmax",
+  alphaLines = 0.3,
+  title = "Parallel Coordinate Plot: Education, Unemployment, and Migration by Income Status"
+) +
+  labs(
+    x = "Variables",
+    y = "Scaled Values (0-1)",
+    color = "Income Status"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(size = 11, face = "bold"),
+    axis.text.y = element_text(size = 10),
+    axis.title.x = element_text(size = 12, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 12, face = "bold", margin = margin(r = 10)),
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5, 
+                              margin = margin(b = 15)),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", size = 13),
+    legend.text = element_text(size = 12),
+    legend.key.size = unit(2, "cm"),
+    legend.key.width = unit(2, "cm")
+  )
+```
+
 One can create such a plot using the **GGally** R package. You should create 
 such a plot where you look at the three main variables in the data set: 
 education expenditure, youth unemployment rate and net migration rate. 
 Color the lines based on the income status. Briefly comment.
+
+The parallel coordinate plot reveals distinct patterns across income status groups. Each line represents a country, with values scaled from 0 to 1 for comparability. **High-income countries (H)** tend to cluster with higher education expenditure and lower youth unemployment rates, though their net migration patterns vary. 
+**Low-income countries (L)** show lower education expenditure and more variable youth unemployment, with diverse migration patterns. **Lower-middle (LM) and Upper-middle (UM) income countries** display intermediate patterns with considerable spread. The transparency reveals density - where lines converge, countries share similar profiles.
+The crossing lines indicate that countries with similar income status can have very different combinations of these three indicators, suggesting that migration, education investment, and youth employment are influenced by diverse factors beyond just national income level.
+
 
 ## o. World map visualisation
 
